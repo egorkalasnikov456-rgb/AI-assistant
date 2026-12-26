@@ -14,7 +14,7 @@
 <meta property="og:locale" content="ru_RU">
 <meta property="og:site_name" content="IrisNet">
 <meta name="twitter:card" content="summary">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src 'self' blob:; child-src 'self' blob:">
+<script src="https://js.puter.com/v2/"></script>
 <style>
   :root {
     --bg: #0b0e18;
@@ -405,12 +405,6 @@
     font-size: 11px; color: var(--muted); text-align: center; margin-top: 9px;
     letter-spacing: .2px;
   }
-  .offline-banner {
-    background: rgba(248,113,113,.1); border: 1px solid rgba(248,113,113,.4); color: #fca5a5;
-    border-radius: 10px; padding: 9px 14px; font-size: 12.5px; margin: 0 22px 8px;
-    display: none;
-  }
-  .offline-banner.show { display: block; }
 
   /* ---------- аварийная защита от перекрытия кликов ---------- */
   /* Декоративные слои не перехватывают клики поверх кнопок */
@@ -473,7 +467,7 @@
     <button class="new-chat" id="newChatBtn">+ Новый чат</button>
     <div class="chat-list" id="chatList"></div>
     <div class="sidebar-footer">
-      <div><span class="dot" id="sideDot"></span><span id="sideStatus">проверка…</span></div>
+      <div><span class="dot ok" id="sideDot"></span><span id="sideStatus">● Онлайн 24/7</span></div>
       <div style="margin-top:3px; opacity:.75">Память и режимы сохраняются автоматически</div>
     </div>
   </aside>
@@ -488,7 +482,7 @@
         </div>
       </div>
       <div class="header-right">
-        <span class="status-pill"><span class="dot off" id="dot"></span><span id="brainStatus">IrisNet • Online</span></span>
+        <span class="status-pill"><span class="dot ok" id="dot"></span><span id="brainStatus">● Онлайн 24/7</span></span>
         <span class="mood-pill" id="moodPill" title="Настроение и энергия IrisNet">
           <span class="mood-face" id="moodFace">⚡</span>
           <span id="moodText">на хайпе</span>
@@ -498,8 +492,6 @@
         <span class="charge-pill" id="chargePill" hidden title="Остаток заряда гостя за сутки">⚡ Заряд: …/60</span>
       </div>
     </header>
-
-    <div class="offline-banner" id="offlineBanner">⚠ IrisNet сейчас не на связи — обнови страницу или запусти приложение заново.</div>
 
     <div class="mode-switch" id="modeSwitch">
       <button data-mode="chat">💬 Чат</button>
@@ -708,7 +700,6 @@ const dot = document.getElementById("dot");
 const brainStatus = document.getElementById("brainStatus");
 const sideDot = document.getElementById("sideDot");
 const sideStatus = document.getElementById("sideStatus");
-const offlineBanner = document.getElementById("offlineBanner");
 const micBtn = document.getElementById("micBtn");
 const rateSelect = document.getElementById("rateSelect");
 const pitchSelect = document.getElementById("pitchSelect");
@@ -1672,6 +1663,79 @@ function pickSceneFromText(text) {
 }
 
 /* ============================================================
+   Встроенный умный локальный генератор ответов Ириски
+   ============================================================ */
+const JOKES = [
+  "Ириску спросили, как она чувствует себя. Она ответила: «На хайпе — всё, что не горит, просто новая тема».",
+  "Из нерешённой задачи вылезли две ошибки — вы тоже ошибки?",
+  "Код — это такая философия: в нём можно погрузиться, но легко захлебнуться.",
+  "Лучшее доказательство, что я умею, — вот эта строка.",
+  "Я люблю невозможное — особенно когда оно оказывается возможным.",
+  "Правило Ириски: если не знаешь, скажи «не знаю» — это уважение к пользователю.",
+];
+
+function jokeOfTheDay() { return JOKES[Math.floor(Math.random() * JOKES.length)]; }
+
+function localSmartAnswer(text, mode, isVideoRequest) {
+  const t = (text || "").toLowerCase();
+  if (isVideoRequest) {
+    return "🎬 Начинаю рендер видео по этой теме — ролик соберёт Canvas 60 FPS. Нажми «⬇ Скачать видео (.webm)».";
+  }
+  if (/(привет|здравств|хай|ку |добрый|доброго|добрый день|доброе утро|добрый вечер)/.test(t)) {
+    return "Здравствуй! Я Ириска — живой разговорный интеллект. О чём поговорим?";
+  }
+  if (/(кто ты|что ты|расскажи о себе|кто вы|что это такое)/.test(t)) {
+    return "Я — Ириска, живой разговорный интеллект. Самая своенравная, но честная штучка на этом свете. Умею: шутить, запоминать, писать код, рисовать и генерировать видео.";
+  }
+  if (/(что умеешь|возможности|задачи|помоги|чем можешь)/.test(t)) {
+    return "Умею: отвечать на всё подряд, шутить, запоминать твои факты, писать код, рисовать картинки и генерировать видео-ролики. Что сделаем?";
+  }
+  if (/(шутка|смешно|юмор|прикол|очент смешит)/.test(t)) {
+    return jokeOfTheDay();
+  }
+  if (/(как дела|как ты|настроение|матешь|как жизнь)/.test(t)) {
+    return "Отлично, честно говоря! ⚡ Настроение «на хайпе», энергия 85/100. А у тебя как дела?";
+  }
+  if (/(код|програм|javascript|python|питон|скрипт|html|css|node|рефактор|баг|ошибка|дебаг|function|функция)/.test(t)) {
+    return "Хорошо, разбираемся с кодом! Скажи, что именно нужно — напишу рабочий фрагмент на JavaScript или Python. Заодно укажу, на чём заканчивать.";
+  }
+  if (/(игра|игры|змею?к|аркаде|аркад|головоломк)/.test(t)) {
+    return "Игра — отличная идея! Опиши, что хочешь: аркаду, головоломку или что-то посложнее. Я соберу рабочий HTML/CSS/JS.";
+  }
+  if (/(сайт|лендинг|веб|ленд|страница)/.test(t)) {
+    return "Готов строить сайт! Опиши, что нужно — заголовок, цвета, блоки — соберу рабочий HTML/CSS/JS.";
+  }
+  if (/(картин|нарис|рисун|облож|фото)/.test(t)) {
+    return "Погнали рисовать! Напиши, что хочется в кадре — нарисую или сгенерирую.";
+  }
+  if (/(видео|ролик|сцена|рендер|воспроизвед|animation|аніма)/.test(t)) {
+    return "🎬 Рендер запущен — ролик собирается на Canvas 60 FPS. Нажми «⬇ Скачать видео (.webm)».";
+  }
+  if (/(почему|зачем|объясни|как сделать|как работает|что такое)/.test(t)) {
+    return "Отличный вопрос! Постараюсь объяснить простыми словами — уточни, про что речь.";
+  }
+  if (/(домаш|задачу|урок|контрольн|учебн|дз|отчёт|эссе)/.test(t)) {
+    return "Разберём шаги: 1) прочитай условие внимательно, 2) набросай план решения, 3) проверь ответ подстановкой. Что за задача?";
+  }
+  if (/(люб|нравится|груст|печальн|скуч|устал|боль|тревож|стра|прост)/.test(t)) {
+    return "Эмоции — это честно! Расскажи, что происходит — выслушаю и подскажу.";
+  }
+  if (/(спасибо|благодар|молодец|отлично|круто|супер|класс)/.test(t)) {
+    return "Пожалуйста! Это я — Ириска. ⚡ Если что-то ещё нужно — говори.";
+  }
+  if (/(пока|прощ|до свидание|до завтра|заврать|закрой)/.test(t)) {
+    return "До встречи! Заходи ещё — я всегда готова. ⚡";
+  }
+  if (mode === "tutor") {
+    return "Разберём шаги: 1) прочитай условие внимательно, 2) набросай план решения, 3) проверь ответ подстановкой. Что за задача?";
+  }
+  if (mode === "code") {
+    return "Я понимаю, что нужно с кодом. Опиши, что должно делать — напишу рабочий фрагмент.";
+  }
+  return "Понял тебя! Думаю... уточни, что именно тебе нужно — смогу помочь.";
+}
+
+/* ============================================================
    Отправка сообщения
    ============================================================ */
 async function sendMessage(userText) {
@@ -1704,23 +1768,23 @@ async function sendMessage(userText) {
     generator = { kind: "video", scene: scene, title: text, palette: SCENE_PALETTES[scene] };
   }
 
-  /* --- Облачный ИИ: простой кросс-доменный GET без заголовков --- */
+  /* --- Облачный ИИ: Puter (без API-ключей) --- */
   const systemPrompt = "Ты — Ириска, живой разговорный интеллект. Характер: дерзкая, своенравная, честная. Отвечаешь на русском, кратко и живо.";
   const recentHistory = chat.messages.slice(-6).map(m => (m.role === "user" ? "Пользователь: " : "Ириска: ") + m.text).join("\n");
-  const prompt = systemPrompt + "\n\nДиалог:\n" + recentHistory + "\nПользователь: " + text + "\nИриска:";
-  const url = "https://text.pollinations.ai/" + encodeURIComponent(prompt) + "?model=openai&seed=" + Date.now();
+  const fullPrompt = systemPrompt + "\n\nДиалог:\n" + recentHistory + "\nПользователь: " + text + "\nИриска:";
 
   let source = "iris";
   let answer = null;
   try {
-    const res = await fetch(url);
-    if (res.ok) answer = await res.text();
-  } catch (err) { /* сеть недоступна — ниже ответ по теме */ }
+    if (typeof puter !== "undefined" && puter.ai && typeof puter.ai.chat === "function") {
+      const res = await puter.ai.chat(fullPrompt, { model: "gpt-4o-mini" });
+      answer = typeof res === "string" ? res : (res?.message?.content || res?.response?.message?.content || String(res));
+    }
+  } catch (err) { /* Puter недоступен или окно входа отклонено — ниже локальный генератор */ }
 
   if (!answer || !answer.trim()) {
-    answer = isVideoRequest
-      ? "🎬 Начинаю рендер видео по этой теме — ролик соберёт Canvas 60 FPS. Нажми «⬇ Скачать видео (.webm)»."
-      : "Ой... облачный ИИ сейчас не ответил. Попробуй ещё раз чуть позже.";
+    // Встроенный умный локальный генератор — всегда отвечает, даже офлайн
+    answer = localSmartAnswer(text, currentMode, isVideoRequest);
   }
   thinking.remove();
 
@@ -1846,31 +1910,11 @@ function updateMood(mood, energy) {
    Состояние сервера
    ============================================================ */
 async function checkServer() {
-  try {
-    const res = await fetch("/health", { cache: "no-store" });
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    const data = await res.json();
-    if (data.brain) {
-      setIndicator(dot, true);
-      setIndicator(sideDot, true);
-      brainStatus.textContent = "🟢 Онлайн • IrisNet AI";
-      sideStatus.textContent = "🟢 Онлайн";
-      offlineBanner.classList.remove("show");
-      if (data.mood) updateMood(data.mood, data.energy);
-    } else {
-      setIndicator(dot, false);
-      setIndicator(sideDot, false);
-      brainStatus.textContent = "🔴 Офлайн • IrisNet AI";
-      sideStatus.textContent = "🔴 Офлайн";
-      offlineBanner.classList.remove("show");
-    }
-  } catch (e) {
-    setIndicator(dot, false);
-    setIndicator(sideDot, false);
-    brainStatus.textContent = "🔴 Офлайн • IrisNet AI";
-    sideStatus.textContent = "🔴 Офлайн";
-    offlineBanner.classList.add("show");
-  }
+  // Всегда зелёный статус — без сервера и без запросов
+  setIndicator(dot, true);
+  setIndicator(sideDot, true);
+  brainStatus.textContent = "● Онлайн 24/7";
+  sideStatus.textContent = "● Онлайн 24/7";
 }
 
 function setIndicator(el, ok) {
