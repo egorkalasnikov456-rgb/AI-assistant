@@ -1,0 +1,2273 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IrisNet — живой разговорный интеллект</title>
+<meta name="description" content="IrisNet — живой разговорный интеллект: отвечает, шутит, запоминает, пишет игры и генерирует видео и картинки.">
+<meta name="keywords" content="IrisNet, ИрисНет, разговорный интеллект, нейросеть, чат-бот, локальная нейросеть, AI, игры HTML5">
+<meta name="robots" content="index, follow">
+<link rel="canonical" id="canonicalLink" href="">
+<meta property="og:title" content="IrisNet — живой разговорный интеллект">
+<meta property="og:description" content="Живой разговорный интеллект: отвечает, шутит, запоминает, пишет игры и генерирует видео и картинки.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:site_name" content="IrisNet">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#0b0e18">
+<meta property="og:url" content="">
+<meta property="og:image" content="">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="IrisNet — живой разговорный интеллект">
+<meta name="twitter:description" content="Живой разговорный интеллект: отвечает, шутит, запоминает, пишет игры и генерирует видео и картинки.">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"IrisNet","applicationCategory":"productivity","operatingSystem":"Any","description":"IrisNet — живой разговорный интеллект."}
+</script>
+<style>
+  :root {
+    --bg: #0b0e18;
+    --card: #141a2b;
+    --card2: #1b2338;
+    --line: #28324e;
+    --text: #e9edf7;
+    --muted: #8b94b0;
+    --accent: #6ee7b7;
+    --accent2: #818cf8;
+    --user: #24406b;
+    --bot: #161e30;
+    --danger: #f87171;
+    --shadow: 0 10px 40px rgba(0,0,0,.45);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { min-height: 100vh; }
+  body {
+    background:
+      radial-gradient(1100px 600px at 85% -15%, #1d2542 0%, transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, #17203a 0%, transparent 60%),
+      var(--bg);
+    color: var(--text);
+    font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    min-height: 100vh; height: 100vh;
+    overflow: hidden; display: block;
+  }
+  .app { display: flex; min-height: 100vh; height: 100vh; opacity: 1; visibility: visible; }
+
+  /* ---------- сайдбар ---------- */
+  .sidebar {
+    width: 264px; flex-shrink: 0;
+    background: rgba(14, 18, 32, .82);
+    border-right: 1px solid var(--line);
+    backdrop-filter: blur(10px);
+    display: flex; flex-direction: column;
+    padding: 16px 12px; gap: 10px;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+    padding: 6px 6px 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand .core { width: 38px; height: 38px; flex-shrink: 0; }
+  .brand h1 { font-size: 19px; line-height: 1.05; }
+  .brand h1 .badge {
+    display: block; font-size: 10px; font-weight: 700; letter-spacing: 1.6px;
+    color: var(--accent); text-transform: uppercase; margin-top: 3px;
+  }
+  .new-chat {
+    background: linear-gradient(135deg, #1e6f4c, #15803d);
+    border: none; color: #eafff5; font-weight: 700; font-size: 14px;
+    padding: 11px 12px; border-radius: 12px; cursor: pointer;
+    transition: filter .2s;
+  }
+  .new-chat:hover { filter: brightness(1.15); }
+  .chat-list {
+    flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;
+    padding-right: 2px;
+  }
+  .chat-item {
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    padding: 9px 10px; cursor: pointer; transition: border-color .15s, background .15s;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .chat-item:hover { border-color: var(--accent2); }
+  .chat-item.active {
+    border-color: var(--accent); background: linear-gradient(135deg, #182640, #1d2a44);
+    box-shadow: inset 0 0 0 1px rgba(110,231,183,.35);
+  }
+  .chat-title {
+    font-size: 13px; font-weight: 600; line-height: 1.3;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .chat-meta { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .chat-time { font-size: 11px; color: var(--muted); }
+  .chat-del {
+    background: none; border: none; color: var(--muted); cursor: pointer;
+    font-size: 13px; padding: 1px 5px; border-radius: 6px; display: none;
+  }
+  .chat-item:hover .chat-del { display: inline-block; }
+  .chat-del:hover { color: var(--danger); background: rgba(248,113,113,.12); }
+  .sidebar-footer {
+    border-top: 1px solid var(--line); padding-top: 10px;
+    font-size: 11px; color: var(--muted); line-height: 1.5;
+  }
+  .sidebar-footer .dot {
+    display: inline-block; width: 9px; height: 9px; border-radius: 50%;
+    margin-right: 6px; vertical-align: middle;
+  }
+  .dot.ok { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+  .dot.off { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+
+  /* ---------- основная область ---------- */
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  header {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    padding: 14px 22px; border-bottom: 1px solid var(--line);
+    background: rgba(10,13,24,.65); backdrop-filter: blur(8px);
+  }
+  .title-block { display: flex; align-items: center; gap: 12px; }
+  .core {
+    width: 46px; height: 46px; border-radius: 50%; position: relative; flex-shrink: 0;
+    background:
+      radial-gradient(circle at 35% 35%, #d4fcec 0%, #6ee7b7 28%, #10b981 45%, #1e3a5f 75%, #0c1120 100%);
+    box-shadow: 0 0 14px rgba(110,231,183,.55), 0 0 34px rgba(129,140,248,.35);
+    animation: breathe 3.2s ease-in-out infinite;
+    transition: box-shadow .3s;
+  }
+  @keyframes breathe {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.06); }
+  }
+  .core.speaking {
+    animation: pulse .55s ease-in-out infinite;
+    box-shadow: 0 0 22px rgba(110,231,183,.9), 0 0 56px rgba(129,140,248,.8);
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.28); }
+  }
+  .title-block h1 { font-size: 21px; }
+  .title-block h1 .badge {
+    display: inline-block; vertical-align: middle; margin-left: 8px;
+    font-size: 11px; font-weight: 700; color: var(--accent2);
+    border: 1px solid var(--accent2); border-radius: 999px; padding: 3px 10px;
+    letter-spacing: 1.3px; text-transform: uppercase;
+  }
+  .title-block p { color: var(--muted); font-size: 12px; margin-top: 3px; }
+  .header-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .status-pill {
+    font-size: 11px; padding: 5px 11px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--card); color: var(--muted);
+    display: flex; align-items: center; gap: 6px; white-space: nowrap;
+  }
+  .status-pill .dot.ok { box-shadow: 0 0 6px var(--accent); }
+  .mood-pill {
+    display: flex; align-items: center; gap: 7px; white-space: nowrap;
+    font-size: 12px; padding: 5px 12px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--card); color: var(--text);
+  }
+  .mood-pill .mood-face { font-size: 15px; line-height: 1; }
+  .energy-bar {
+    position: relative; width: 54px; height: 6px; border-radius: 999px;
+    background: #222b40; overflow: hidden;
+  }
+  .energy-fill {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 75%;
+    background: linear-gradient(90deg, #f87171, #fbbf24 45%, #34d399 80%);
+    border-radius: 999px; transition: width .35s ease;
+  }
+  .energy-val { font-size: 11px; color: var(--muted); min-width: 20px; text-align: right; }
+  .charge-pill {
+    font-size: 12px; padding: 5px 12px; border-radius: 999px; white-space: nowrap;
+    border: 1px solid var(--line); background: var(--card); color: var(--text);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .charge-pill.is-creator {
+    border-color: rgba(251, 191, 36, .65);
+    background: linear-gradient(135deg, rgba(251, 191, 36, .22), rgba(245, 158, 11, .28));
+    color: #fde68a; font-weight: 700;
+    box-shadow: 0 0 14px rgba(251, 191, 36, .22);
+  }
+  .treat-row {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    padding: 0 22px 10px;
+  }
+  .treat-label { font-size: 11.5px; color: var(--muted); }
+  .treat-btn {
+    font-size: 19px; line-height: 1; background: var(--card2); border: 1px solid var(--line);
+    border-radius: 10px; padding: 5px 9px; cursor: pointer;
+    transition: transform .12s, border-color .15s, background .15s;
+  }
+  .treat-btn:hover { border-color: var(--accent); transform: translateY(-1px) scale(1.08); }
+  .quick-sep { width: 1px; height: 18px; background: var(--line); margin: 0 3px; }
+  .quick-btn {
+    font-size: 12px; font-weight: 600; color: var(--text);
+    background: var(--card); border: 1px solid var(--line); border-radius: 999px;
+    padding: 6px 12px; cursor: pointer; transition: all .15s; white-space: nowrap;
+  }
+  .quick-btn:hover { border-color: var(--accent2); color: var(--accent); }
+  .quick-btn:disabled, .treat-btn:disabled { opacity: .55; cursor: wait; }
+  /* ---------- генератор видео и картинок ---------- */
+  .gen-card {
+    margin: 12px 0 4px; border-radius: 14px; overflow: hidden;
+    background: #070c18; border: 1px solid #22304f;
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,.45), 0 10px 30px rgba(0,0,0,.35);
+  }
+  .gen-canvas-wrap { position: relative; background: #000; }
+  .gen-canvas-wrap canvas { display: block; width: 100%; height: auto; }
+  .gen-canvas-wrap.gen-img-stage { background: #0a0f1e; }
+  .gen-canvas-wrap .gen-img { display: block; width: 100%; height: auto; }
+  .gen-img-stage { background: #0a0f1e; padding: 10px; }
+  .gen-img { border-radius: 0; box-shadow: 0 0 0 1px #22304f; }
+  .gen-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 12px; background: #0d1428; border-top: 1px solid #243052;
+    flex-wrap: wrap;
+  }
+  .gen-meta { font-size: 12px; color: #cbd5e1; font-weight: 600; }
+  .gen-meta small { display: block; color: #8ea0c4; font-weight: 400; font-size: 11px; margin-top: 2px; }
+  .gen-dl-btn {
+    background: linear-gradient(135deg, #14532d, #15803d); border: 1px solid #16a34a;
+    color: #d1fae5; font-size: 12.5px; font-weight: 700; padding: 8px 14px;
+    border-radius: 10px; cursor: pointer; transition: all .18s; white-space: nowrap;
+  }
+  .gen-dl-btn:hover { background: linear-gradient(135deg, #166534, #16a34a); box-shadow: 0 0 14px rgba(34,197,94,.35); }
+  .gen-dl-btn:disabled { opacity: .55; cursor: wait; }
+  .gen-dl-btn.recording { background: linear-gradient(135deg, #7f1d1d, #b91c1c); border-color: #ef4444; color: #fecaca; }
+  .gen-dl-btn.recording:hover { box-shadow: 0 0 14px rgba(239,68,68,.35); }
+  .gen-status { font-size: 11px; color: #94a3b8; min-width: 70px; text-align: right; }
+  .gen-progress {
+    position: absolute; left: 0; bottom: 0; height: 4px; width: 0%;
+    background: linear-gradient(90deg, #22c55e, #facc15); transition: width .2s linear;
+  }
+  /* ---------- переключатель режимов ---------- */
+  .mode-switch {
+    display: flex; gap: 8px; padding: 10px 22px 0;
+  }
+  .mode-switch button {
+    flex: 1; position: relative;
+    background: var(--card); border: 1px solid var(--line); color: var(--muted);
+    font-size: 13.5px; font-weight: 600; padding: 10px 8px; border-radius: 11px;
+    cursor: pointer; transition: all .18s;
+  }
+  .mode-switch button:hover { border-color: var(--accent2); color: var(--text); }
+  .mode-switch button.active {
+    background: linear-gradient(135deg, #1d3a30, #16303f);
+    border-color: var(--accent); color: var(--accent);
+    box-shadow: 0 0 0 1px rgba(110,231,183,.3), 0 6px 18px rgba(16,185,129,.14);
+  }
+
+  /* ---------- лог ---------- */
+  .chat-log {
+    flex: 1; overflow-y: auto; padding: 16px 22px;
+    display: flex; flex-direction: column; gap: 12px;
+    scroll-behavior: smooth;
+  }
+  .msg { max-width: 86%; display: flex; flex-direction: column; gap: 4px; }
+  .msg.user { align-self: flex-end; align-items: flex-end; }
+  .msg.bot { align-self: flex-start; }
+  .msg .who {
+    font-size: 10.5px; color: var(--muted); letter-spacing: .8px; text-transform: uppercase;
+    padding: 0 4px;
+  }
+  .msg.user .bubble {
+    background: linear-gradient(135deg, var(--user), #1e2c52);
+    border-bottom-right-radius: 5px; color: #eaf0ff;
+  }
+  .msg.bot .bubble {
+    background: var(--bot); border: 1px solid var(--line);
+    border-bottom-left-radius: 5px;
+  }
+  .bubble { padding: 12px 15px; border-radius: 16px; font-size: 14px; line-height: 1.62; }
+  .bubble.empty-state {
+    align-self: center; text-align: center; color: var(--muted);
+    border: 1px dashed var(--line); background: transparent; max-width: none;
+    padding: 28px 26px; font-size: 14.5px; line-height: 1.7;
+  }
+  .bubble.empty-state b { color: var(--text); }
+  .msg.user .bubble { white-space: pre-wrap; word-break: break-word; }
+  .msg.bot .bubble { white-space: pre-wrap; word-break: break-word; }
+  .inline-code {
+    background: #0c1120; border: 1px solid var(--line); border-radius: 6px;
+    padding: 1px 6px; font-family: "Cascadia Code", Consolas, monospace; font-size: 12.5px;
+    color: #a5f3fc;
+  }
+  .tag {
+    display: inline-block; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .8px;
+    color: #a5b4fc; border: 1px solid #3d3d6e; border-radius: 6px; padding: 2px 7px;
+    margin-right: 5px; vertical-align: middle;
+  }
+
+  /* ---------- блок кода ---------- */
+  .code-block {
+    margin-top: 10px; border-radius: 12px; overflow: hidden;
+    background: #0a0e1a; border: 1px solid #243052;
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,.4);
+    white-space: normal;
+  }
+  .code-block .code-head {
+    display: flex; align-items: center; gap: 8px;
+    background: #10162a; border-bottom: 1px solid #243052;
+    padding: 7px 12px;
+  }
+  .code-lang { font-size: 10.5px; font-weight: 700; color: #93c5fd; letter-spacing: 1.2px; text-transform: uppercase; }
+  .copy-btn {
+    background: #182241; border: 1px solid #2c3a63; color: #c7d2fe;
+    font-size: 11.5px; font-weight: 600; padding: 5px 11px; border-radius: 8px; cursor: pointer;
+    transition: all .18s;
+  }
+  .copy-btn:hover { background: #243061; color: #e0e7ff; border-color: #4f6bc0; }
+  .copy-btn.copied { background: #14532d; color: #bbf7d0; border-color: #22c55e; }
+  .run-btn {
+    margin-left: auto;
+    background: linear-gradient(135deg, #14532d, #15803d);
+    border: 1px solid #16a34a; color: #d1fae5;
+    font-size: 12px; font-weight: 700; padding: 5px 13px; border-radius: 8px;
+    cursor: pointer; transition: all .18s;
+  }
+  .run-btn:hover { background: linear-gradient(135deg, #166534, #16a34a); box-shadow: 0 0 14px rgba(34,197,94,.35); }
+  #gameOverlay {
+    position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+    background: rgba(3,6,18,.92); z-index: 999;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .game-frame-wrap {
+    width: min(96vw, 860px); height: min(92vh, 640px);
+    background: #050810; border: 1px solid #2b3a63; border-radius: 14px;
+    display: flex; flex-direction: column; overflow: hidden;
+    box-shadow: 0 20px 80px rgba(0,0,0,.6);
+  }
+  .game-frame-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 14px; background: #0d1428; border-bottom: 1px solid #243052;
+    font-size: 13px; color: #cbd5e1; font-weight: 600;
+  }
+  .game-close-btn {
+    background: #1e293b; border: 1px solid #334155; color: #e2e8f0;
+    font-size: 12px; font-weight: 600; padding: 6px 13px; border-radius: 8px; cursor: pointer;
+    transition: all .15s;
+  }
+  .game-close-btn:hover { background: #7f1d1d; border-color: #ef4444; color: #fecaca; }
+  .game-iframe { flex: 1; border: none; background: #050810; width: 100%; }
+  .code-block pre {
+    margin: 0; padding: 13px 15px; overflow-x: auto;
+    font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+    font-size: 13px; line-height: 1.65; color: #dbe4f5; white-space: pre;
+  }
+  .tok-kw { color: #c792ea; }
+  .tok-str { color: #a5e8a9; }
+  .tok-num { color: #f7b56a; }
+  .tok-com { color: #64748b; font-style: italic; }
+  .tok-fn { color: #7dd3fc; }
+  .tok-tag { color: #f97316; }
+  .tok-attr { color: #93c5fd; }
+
+  /* ---------- ввод ---------- */
+  .composer {
+    border-top: 1px solid var(--line);
+    background: rgba(10,13,24,.72); backdrop-filter: blur(10px);
+    padding: 12px 22px 16px;
+  }
+  .voice-row {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 10px;
+  }
+  .mic-btn {
+    width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
+    background: var(--card2); border: 1px solid var(--line); color: var(--text);
+    font-size: 18px; cursor: pointer; transition: all .2s;
+  }
+  .mic-btn:hover { border-color: var(--accent2); }
+  .mic-btn.listening {
+    border-color: var(--danger); color: var(--danger);
+    animation: micPulse 1s ease-in-out infinite;
+  }
+  @keyframes micPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(248,113,113,.5); }
+    50% { box-shadow: 0 0 0 9px rgba(248,113,113,0); }
+  }
+  .voice-row select {
+    background: var(--card2); border: 1px solid var(--line); color: var(--text);
+    border-radius: 8px; padding: 7px 9px; font-size: 12px; cursor: pointer; outline: none;
+  }
+  .voice-row label { font-size: 11.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .voice-row select:focus { border-color: var(--accent2); }
+  .speak-toggle {
+    margin-left: auto; display: flex; align-items: center; gap: 6px;
+    background: var(--card2); border: 1px solid var(--line); border-radius: 999px;
+    padding: 7px 13px; font-size: 12px; color: var(--muted); cursor: pointer; transition: all .2s;
+  }
+  .speak-toggle.on { border-color: var(--accent); color: var(--accent); background: rgba(110,231,183,.08); }
+  .input-row { display: flex; gap: 10px; align-items: flex-end; }
+  #inp {
+    flex: 1; resize: none; background: #0c1120; border: 1px solid var(--line);
+    color: var(--text); border-radius: 12px; padding: 13px 15px; font-size: 14.5px;
+    line-height: 1.5; font-family: inherit; outline: none; max-height: 140px;
+  }
+  #inp:focus { border-color: var(--accent2); box-shadow: 0 0 0 3px rgba(129,140,248,.18); }
+  #sendBtn {
+    background: linear-gradient(135deg, #10b981, #059669); border: none; color: #eafff6;
+    font-size: 15px; font-weight: 700; padding: 0 22px; height: 48px; border-radius: 12px;
+    cursor: pointer; transition: filter .2s; flex-shrink: 0;
+  }
+  #sendBtn:hover { filter: brightness(1.15); }
+  #sendBtn:disabled { opacity: .55; cursor: wait; }
+
+  .hint {
+    font-size: 11px; color: var(--muted); text-align: center; margin-top: 9px;
+    letter-spacing: .2px;
+  }
+  /* ---------- панель музыки ---------- */
+  .music-panel { flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 14px 22px; min-height: 0; overflow-y: auto; }
+  .music-head { display: flex; gap: 10px; }
+  .music-head input {
+    flex: 1; background: #0c1120; border: 1px solid var(--line); color: var(--text);
+    border-radius: 10px; padding: 11px 14px; font-size: 14px; outline: none;
+  }
+  .music-head input:focus { border-color: var(--accent2); box-shadow: 0 0 0 3px rgba(129,140,248,.18); }
+  .music-head button {
+    background: linear-gradient(135deg, #7c3aed, #5b21b6); border: none; color: #f5f3ff;
+    font-weight: 700; font-size: 14px; padding: 0 20px; border-radius: 10px; cursor: pointer;
+  }
+  .music-head button:hover { filter: brightness(1.15); }
+  .music-list { flex: 1; min-height: 120px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow-y: auto; }
+  .music-empty { padding: 26px 18px; text-align: center; color: var(--muted); font-size: 13.5px; }
+  .music-track { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-bottom: 1px solid var(--line); cursor: pointer; transition: background .15s; }
+  .music-track:last-child { border-bottom: none; }
+  .music-track:hover { background: rgba(129,140,248,.08); }
+  .music-track.active { background: rgba(110,231,183,.08); border-left: 3px solid var(--accent); padding-left: 11px; }
+  .music-track .music-art { width: 46px; height: 46px; border-radius: 8px; background: #222a44; flex-shrink: 0; object-fit: cover; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+  .music-track-name { font-size: 14px; font-weight: 600; }
+  .music-track-artist { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .music-track .music-dur { margin-left: auto; font-size: 12px; color: var(--muted); flex-shrink: 0; }
+  .music-player { display: flex; align-items: center; gap: 14px; background: var(--card2); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; flex-shrink: 0; }
+  .music-track-info { min-width: 0; flex: 1; }
+  .music-track-info .music-track-name { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .music-track-info .music-track-artist { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .music-controls { display: flex; align-items: center; gap: 8px; }
+  .music-controls button { background: var(--card); border: 1px solid var(--line); color: var(--text); width: 40px; height: 40px; border-radius: 9px; cursor: pointer; font-size: 16px; }
+  .music-controls button:hover { background: #222a44; }
+  .music-controls #musicPlay { width: 52px; height: 52px; font-size: 20px; border-radius: 50%; background: linear-gradient(135deg,#10b981,#059669); border: none; color: #eafff6; }
+  .music-progress { flex: 0 0 130px; height: 5px; background: var(--line); border-radius: 3px; overflow: hidden; }
+  .music-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width .25s linear; }
+  .music-time { font-size: 11px; color: var(--muted); display: flex; gap: 4px; flex-shrink: 0; }
+  .music-local { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+  .music-local-label { font-size: 13px; color: var(--muted); font-weight: 600; }
+  .music-local input[type="file"] { font-size: 12px; color: var(--muted); flex: 1; }
+  .music-local input[type="file"]::file-selector-button { background: #222a44; border: 1px solid var(--line); color: var(--text); border-radius: 7px; padding: 5px 10px; margin-right: 8px; cursor: pointer; }
+
+  .offline-banner {
+    background: rgba(248,113,113,.1); border: 1px solid rgba(248,113,113,.4); color: #fca5a5;
+    border-radius: 10px; padding: 9px 14px; font-size: 12.5px; margin: 0 22px 8px;
+    display: none;
+  }
+  .offline-banner.show { display: block; }
+
+  @media (max-width: 860px) {
+    .sidebar { display: none; }
+    .header-right { flex-wrap: wrap; justify-content: flex-end; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="core" id="brandCore"></div>
+      <h1>IrisNet<span class="badge">Online</span></h1>
+    </div>
+    <button class="new-chat" id="newChatBtn">+ Новый чат</button>
+    <div class="chat-list" id="chatList"></div>
+    <div class="sidebar-footer">
+      <div><span class="dot ok" id="sideDot"></span><span id="sideStatus">Онлайн 24/7</span></div>
+      <div style="margin-top:3px; opacity:.75">Память и режимы сохраняются автоматически</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header>
+      <div class="title-block">
+        <div class="core" id="core"></div>
+        <div>
+          <h1>IrisNet</h1>
+          <p>Живой разговорный интеллект — отвечаю, шучу, запоминаю</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <span class="status-pill"><span class="dot ok" id="dot"></span><span id="brainStatus">🟢 Онлайн 24/7</span></span>
+        <span class="mood-pill" id="moodPill" title="Настроение и энергия IrisNet">
+          <span class="mood-face" id="moodFace">⚡</span>
+          <span id="moodText">на хайпе</span>
+          <span class="energy-bar"><span class="energy-fill" id="energyFill" style="width:85%"></span></span>
+          <span class="energy-val" id="energyVal">85</span>
+        </span>
+        <span class="charge-pill" id="chargePill" hidden title="Остаток заряда гостя за сутки">⚡ Заряд: …/60</span>
+      </div>
+    </header>
+
+    <div class="offline-banner" id="offlineBanner">⚠ IrisNet сейчас не на связи — обнови страницу или запусти приложение заново.</div>
+
+    <div class="mode-switch" id="modeSwitch">
+      <button data-mode="chat">💬 Чат</button>
+      <button data-mode="tutor">📚 Решить домашку</button>
+      <button data-mode="code">💻 Код</button>
+      <button data-mode="music">🎵 Музыка</button>
+    </div>
+
+    <div class="music-panel" id="musicPanel" hidden>
+      <div class="music-head">
+        <input id="musicSearch" type="text" placeholder="Поиск музыки (название или исполнитель)…">
+        <button id="musicSearchBtn">Найти</button>
+      </div>
+      <div class="music-list" id="musicList">
+        <div class="music-empty">Пиши название трека — например «Imagine» или «Synthwave». Поиск работает через Audius.</div>
+      </div>
+      <div class="music-player" id="musicPlayer" hidden>
+        <div class="music-track-info">
+          <div class="music-track-name" id="musicTrackName">—</div>
+          <div class="music-track-artist" id="musicTrackArtist">—</div>
+        </div>
+        <div class="music-controls">
+          <button id="musicPrev" title="Назад">⏮</button>
+          <button id="musicPlay" title="Плей/Пауза">▶</button>
+          <button id="musicNext" title="Вперёд">⏭</button>
+        </div>
+        <div class="music-progress"><div class="music-progress-fill" id="musicProgress"></div></div>
+        <div class="music-time"><span id="musicCur">0:00</span><span id="musicDur">0:00</span></div>
+      </div>
+      <div class="music-local">
+        <label class="music-local-label" for="musicFile">🎵 Свой трек (MP3)</label>
+        <input id="musicFile" type="file" accept="audio/*">
+      </div>
+    </div>
+
+    <div class="chat-log" id="chatLog"></div>
+
+    <div class="composer">
+      <div class="voice-row">
+        <button class="mic-btn" id="micBtn" title="Голосовой ввод (ru-RU)">🎤</button>
+        <label>Скорость
+          <select id="rateSelect">
+            <option value="0.7">0.7×</option>
+            <option value="0.85">0.85×</option>
+            <option value="1" selected>1×</option>
+            <option value="1.25">1.25×</option>
+            <option value="1.5">1.5×</option>
+          </select>
+        </label>
+        <label>Тон
+          <select id="pitchSelect">
+            <option value="0.5">низкий</option>
+            <option value="0.8">мягкий</option>
+            <option value="1" selected>нейтральный</option>
+            <option value="1.4">яркий</option>
+            <option value="2">высокий</option>
+          </select>
+        </label>
+        <button class="speak-toggle" id="speakToggle" title="Включить озвучку ответов">🔊 Озвучка выкл</button>
+      </div>
+      <div class="treat-row" id="treatRow">
+        <span class="treat-label">Угостить:</span>
+        <button class="treat-btn" data-emoji="🍕" title="Угостить пиццей">🍕</button>
+        <button class="treat-btn" data-emoji="🍔" title="Угостить бургером">🍔</button>
+        <button class="treat-btn" data-emoji="🍓" title="Угостить клубникой">🍓</button>
+        <button class="treat-btn" data-emoji="☕" title="Угостить кофе">☕</button>
+        <button class="treat-btn" data-emoji="🌶️" title="Угостить перчиком">🌶️</button>
+        <button class="treat-btn" data-emoji="🔋" title="Подзарядить батарейку">🔋</button>
+        <span class="quick-sep"></span>
+        <button class="quick-btn" data-quick="Привет!">👋 Привет</button>
+        <button class="quick-btn" data-quick="Что ты умеешь?">✨ Что умеешь?</button>
+        <button class="quick-btn" data-quick="Расскажи шутку">😄 Шутка</button>
+        <button class="quick-btn" data-quick="Напиши игру змейку">🐍 Напиши игру</button>
+        <span class="quick-sep"></span>
+        <button class="quick-btn gen-btn" id="videoBtn" title="Сгенерировать живой ролик (.webm)">🎬 Видео</button>
+        <button class="quick-btn gen-btn" id="imageBtn" title="Сгенерировать картинку (.png)">🎨 Картинка</button>
+      </div>
+      <div class="input-row">
+        <textarea id="inp" rows="1" placeholder="Напишите сообщение — или диктуйте голосом…"></textarea>
+        <button id="sendBtn">Отправить</button>
+      </div>
+      <div class="hint" id="hint">Клавиша Enter — отправить · Shift+Enter — новая строка</div>
+    </div>
+  </main>
+</div>
+
+<script>
+"use strict";
+
+/* ============================================================
+   Состояние чатов (localStorage)
+   ============================================================ */
+const LS_CHATS = "irisnet_v3_chats";
+const LS_ACTIVE = "irisnet_v3_active";
+const LS_MODE = "irisnet_v3_mode";
+
+function loadChats() {
+  try {
+    const raw = localStorage.getItem(LS_CHATS);
+    if (raw) {
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr) && arr.length) return arr;
+    }
+  } catch (e) {}
+  return [{ id: makeId(), title: "Новый чат", createdAt: Date.now(), messages: [] }];
+}
+
+function saveChats(list) {
+  try { localStorage.setItem(LS_CHATS, JSON.stringify(list)); } catch (e) {}
+}
+
+function getActiveId(list) {
+  const saved = localStorage.getItem(LS_ACTIVE);
+  if (saved && list.some(c => c.id === saved)) return saved;
+  return list[0].id;
+}
+
+function makeId() {
+  return "c_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+}
+
+let chats = loadChats();
+let activeId = getActiveId(chats);
+let currentMode = localStorage.getItem(LS_MODE) || "chat";
+if (!["chat", "tutor", "code", "music"].includes(currentMode)) currentMode = "chat";
+
+/* ============================================================
+   Гость и состояние сервера (клиентский id, бейдж заряда)
+   ============================================================ */
+const LS_CLIENT_ID = "irisnet_client_id";
+const LS_CREATOR = "irisnet_creator";
+
+function getClientId() {
+  let id = null;
+  try { id = localStorage.getItem(LS_CLIENT_ID); } catch (e) {}
+  if (!id) {
+    id = (window.crypto && crypto.randomUUID)
+      ? crypto.randomUUID()
+      : "c_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    try { localStorage.setItem(LS_CLIENT_ID, id); } catch (e) {}
+  }
+  return id;
+}
+const CLIENT_ID = getClientId();
+
+// canonical и OGP-URL подставляются при загрузке
+try {
+  const canonical = document.getElementById("canonicalLink");
+  if (canonical) canonical.setAttribute("href", location.origin + location.pathname);
+} catch (e) {}
+
+const chargePill = document.getElementById("chargePill");
+
+function renderChargePill(data) {
+  if (!chargePill) return;
+  if (data && data.creator === true) {
+    chargePill.textContent = "👑 Создатель • ∞";
+    chargePill.classList.add("is-creator");
+    chargePill.title = "Режим Создателя — полный безлимит";
+    chargePill.hidden = false;
+    try { localStorage.setItem(LS_CREATOR, "1"); } catch (e) {}
+  } else {
+    const total = (data && data.charges_total) || 60;
+    const left = (data && typeof data.charges_left === "number") ? data.charges_left : "—";
+    chargePill.textContent = `⚡ Заряд: ${left}/${total}`;
+    chargePill.classList.remove("is-creator");
+    chargePill.title = "Остаток заряда гостя за сутки";
+    chargePill.hidden = false;
+    try { localStorage.removeItem(LS_CREATOR); } catch (e) {}
+  }
+}
+
+async function refreshStatus() {
+  // Локальный статус: без обращений к серверу
+  renderChargeStatus();
+  if (loadCreator()) {
+    renderChargeStatus();
+  }
+}
+let speakingEnabled = false;
+let recognition = null;
+let listening = false;
+
+function persist() {
+  saveChats(chats);
+  try { localStorage.setItem(LS_ACTIVE, activeId); } catch (e) {}
+  try { localStorage.setItem(LS_MODE, currentMode); } catch (e) {}
+}
+
+/* ============================================================
+   Элементы DOM
+   ============================================================ */
+const chatListEl = document.getElementById("chatList");
+const chatLogEl = document.getElementById("chatLog");
+const inp = document.getElementById("inp");
+const sendBtn = document.getElementById("sendBtn");
+const core = document.getElementById("core");
+const brandCore = document.getElementById("brandCore");
+const dot = document.getElementById("dot");
+const brainStatus = document.getElementById("brainStatus");
+const sideDot = document.getElementById("sideDot");
+const sideStatus = document.getElementById("sideStatus");
+const offlineBanner = document.getElementById("offlineBanner");
+const micBtn = document.getElementById("micBtn");
+const rateSelect = document.getElementById("rateSelect");
+const pitchSelect = document.getElementById("pitchSelect");
+const speakToggle = document.getElementById("speakToggle");
+const modeSwitch = document.getElementById("modeSwitch");
+const newChatBtn = document.getElementById("newChatBtn");
+const hint = document.getElementById("hint");
+const moodPill = document.getElementById("moodPill");
+const moodFace = document.getElementById("moodFace");
+const moodText = document.getElementById("moodText");
+const energyFill = document.getElementById("energyFill");
+const energyVal = document.getElementById("energyVal");
+
+function activeChat() { return chats.find(c => c.id === activeId) || chats[0]; }
+
+/* ============================================================
+   Рендер чат-листа
+   ============================================================ */
+function renderSidebar() {
+  chatListEl.innerHTML = "";
+  chats.forEach(chat => {
+    const item = document.createElement("div");
+    item.className = "chat-item" + (chat.id === activeId ? " active" : "");
+    item.dataset.id = chat.id;
+
+    const title = document.createElement("div");
+    title.className = "chat-title";
+    title.textContent = chat.title || "Новый чат";
+
+    const meta = document.createElement("div");
+    meta.className = "chat-meta";
+    const time = document.createElement("span");
+    time.className = "chat-time";
+    const d = new Date(chat.createdAt);
+    const sameDay = d.toDateString() === new Date().toDateString();
+    time.textContent = (sameDay ? "Сегодня" : d.toLocaleDateString("ru-RU", { day: "numeric", month: "short" }));
+
+    const del = document.createElement("button");
+    del.className = "chat-del";
+    del.title = "Удалить чат";
+    del.textContent = "🗑";
+    del.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!confirm(`Удалить чат «${chat.title}»?`)) return;
+      chats = chats.filter(c => c.id !== chat.id);
+      if (!chats.length) chats.push({ id: makeId(), title: "Новый чат", createdAt: Date.now(), messages: [] });
+      if (activeId === chat.id) activeId = chats[0].id;
+      persist(); renderSidebar(); renderChat();
+    });
+
+    meta.appendChild(time);
+    meta.appendChild(del);
+    item.appendChild(title);
+    item.appendChild(meta);
+
+    item.addEventListener("click", () => {
+      activeId = chat.id;
+      persist(); renderSidebar(); renderChat();
+    });
+    chatListEl.appendChild(item);
+  });
+}
+
+/* ============================================================
+   Выделение кода (без внешних библиотек)
+   ============================================================ */
+const KEYWORDS = {
+  python: ["def","class","return","if","elif","else","for","while","in","not","and","or","is","try","except","finally","raise","with","import","from","as","pass","break","continue","lambda","yield","global","nonlocal","assert","del","async","await","None","True","False","self"],
+  javascript: ["const","let","var","function","return","if","else","for","while","do","switch","case","default","break","continue","new","typeof","instanceof","in","of","try","catch","finally","throw","async","await","class","extends","super","this","null","undefined","true","false","import","export","from","default","yield"],
+  html: ["div","span","p","h1","h2","h3","h4","h5","h6","button","input","textarea","form","section","header","footer","nav","aside","main","article","ul","ol","li","table","tr","td","th","thead","tbody","body","html","head","title","script","style","link","img","a","br","hr","label","select","option","strong","em","blockquote","code","pre","i","b","u","input","select"],
+};
+
+function highlightCode(code, lang) {
+  const raw = code.replace(/\r\n/g, "\n");
+  const l = (lang || "").toLowerCase();
+  const isHtml = l === "html" || l === "xml" || l === "svg";
+
+  if (isHtml) {
+    // Один проход по исходной строке: подсвечиваем комментарии, теги и атрибуты,
+    // обходя вставленные теги-спаны — иначе они ловятся как "атрибуты" и ломаются.
+    const s = esc(raw);
+    const re = /(&lt;!--[\s\S]*?--&gt;)|(&lt;\/?)([a-zA-Z][\w-]*)|([\w-]+)=(")([^"]*)(")/g;
+    let out = "", last = 0, m;
+    while ((m = re.exec(s)) !== null) {
+      out += s.slice(last, m.index);
+      if (m[1]) out += '<span class="tok-com">' + m[1] + '</span>';
+      else if (m[2]) out += m[2] + '<span class="tok-tag">' + m[3] + '</span>';
+      else if (m[4]) out += '<span class="tok-attr">' + m[4] + '</span>=<span class="tok-str">"' + m[6] + '"</span>';
+      last = re.lastIndex;
+    }
+    out += s.slice(last);
+    return out;
+  }
+
+  const kw = KEYWORDS[l] || (l === "js" || l === "javascript" || l === "node" || l === "typescript" || l === "ts" ? KEYWORDS.javascript : null);
+
+  const commentPat = l === "python"
+    ? "(#[^\\n]*)"
+    : "(\\/\\/[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)";
+  const strPat = "(\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|`(?:[^`\\\\]|\\\\.)*`)";
+
+  const kwPart = kw ? "|\\b(" + kw.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")\\b" : "";
+  const pattern = new RegExp(commentPat + "|" + strPat + "|\\b(\\d+(?:\\.\\d+)?)\\b" + kwPart, "g");
+
+  const escStr = esc(raw);
+  return escStr.replace(pattern, (m, com, str, num, keyw) => {
+    if (com) return '<span class="tok-com">' + com + '</span>';
+    if (str) return '<span class="tok-str">' + str + '</span>';
+    if (num) return '<span class="tok-num">' + num + '</span>';
+    if (keyw) return '<span class="tok-kw">' + keyw + '</span>';
+    return m;
+  });
+}
+
+function esc(s) {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+/* ============================================================
+   Рендер сообщения (markdown-lite)
+   ============================================================ */
+function renderBotBubble(text) {
+  const frag = document.createDocumentFragment();
+  // разделяем на блоки кода и обычный текст
+  const parts = text.split(/(```[\w]*\n[\s\S]*?```)/g) || [text];
+
+  for (const part of parts) {
+    if (!part) continue;
+    if (/^```[\w]*\n[\s\S]*?```$/.test(part)) {
+      // блок кода
+      const m = part.match(/^```([\w-]*)\n([\s\S]*?)```$/);
+      const lang = (m && m[1]) || "text";
+      const code = (m && m[2]) || "";
+      frag.appendChild(buildCodeBlock(code.replace(/\n$/, ""), lang));
+    } else {
+      // обычный текст с markdown-lite
+      const div = document.createElement("div");
+      div.innerHTML = renderMarkdown(part);
+      frag.appendChild(div);
+    }
+  }
+  return frag;
+}
+
+function renderMarkdown(text) {
+  let s = esc(text);
+  s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  s = s.replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
+  s = s.replace(/^\s*-\s+(.*)$/gm, "• $1");
+  return s.replace(/\n/g, "<br>");
+}
+
+function openGame(code) {
+  // Открывает игру в полноэкранном iframe-оверлее поверх страницы.
+  const old = document.getElementById("gameOverlay");
+  if (old) old.remove();
+  const overlay = document.createElement("div");
+  overlay.id = "gameOverlay";
+  overlay.innerHTML = `
+    <div class="game-frame-wrap">
+      <div class="game-frame-bar">
+        <span class="game-frame-title">🎮 ${esc("Игра")}</span>
+        <button class="game-close-btn" title="Закрыть (Esc)">✕ Закрыть</button>
+      </div>
+      <iframe class="game-iframe" title="Игра" sandbox="allow-scripts"></iframe>
+    </div>`;
+  const iframe = overlay.querySelector(".game-iframe");
+  const closeBtn = overlay.querySelector(".game-close-btn");
+  const blob = new Blob([code], { type: "text/html;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  iframe.src = url;
+  closeBtn.addEventListener("click", () => { overlay.remove(); URL.revokeObjectURL(url); });
+  document.addEventListener("keydown", function onKey(e) {
+    if (e.key === "Escape") { overlay.remove(); URL.revokeObjectURL(url); document.removeEventListener("keydown", onKey); }
+  });
+  document.body.appendChild(overlay);
+}
+
+function buildCodeBlock(code, lang) {
+  const block = document.createElement("div");
+  block.className = "code-block";
+  block.dataset.rawCode = code; // чистый исходный код — единственный источник для копирования
+
+  const head = document.createElement("div");
+  head.className = "code-head";
+
+  const langTag = document.createElement("span");
+  langTag.className = "code-lang";
+  langTag.textContent = lang || "text";
+
+  const runBtn = document.createElement("button");
+  const isGame = /<canvas/i.test(code || "");
+  if (isGame) {
+    runBtn.className = "run-btn";
+    runBtn.textContent = "▶ Запустить игру";
+    runBtn.addEventListener("click", () => openGame(code));
+  }
+
+  const copyBtn = document.createElement("button");
+  copyBtn.className = "copy-btn";
+  copyBtn.textContent = "📋 Скопировать код";
+  copyBtn.addEventListener("click", async () => {
+    const raw = block.dataset.rawCode || code;
+    try {
+      await navigator.clipboard.writeText(raw);
+      copyBtn.textContent = "✓ Скопировано!";
+      copyBtn.classList.add("copied");
+    } catch (e) {
+      const ta = document.createElement("textarea");
+      ta.value = raw;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); copyBtn.textContent = "✓ Скопировано!"; }
+      catch (_) { copyBtn.textContent = "✗ Ошибка копирования"; }
+      ta.remove();
+    }
+    setTimeout(() => { copyBtn.textContent = "📋 Скопировать код"; copyBtn.classList.remove("copied"); }, 1800);
+  });
+
+  head.appendChild(langTag);
+  if (isGame) head.appendChild(runBtn);
+  head.appendChild(copyBtn);
+
+  const pre = document.createElement("pre");
+  const codeEl = document.createElement("code");
+  codeEl.innerHTML = highlightCode(code, lang);
+  pre.appendChild(codeEl);
+
+  block.appendChild(head);
+  block.appendChild(pre);
+  return block;
+}
+
+/* ============================================================
+   Рендер чата
+   ============================================================ */
+function renderChat() {
+  if (window._activeRecording) return; // не перезаписываем DOM во время записи ролика
+  const chat = activeChat();
+  chatLogEl.innerHTML = "";
+  if (!chat.messages.length) {
+    const empty = document.createElement("div");
+    empty.className = "msg bot";
+    empty.innerHTML = `
+      <div class="who">IrisNet</div>
+      <div class="bubble empty-state">
+        Привет! Я <b>IrisNet</b> — живой разговорный интеллект.<br>
+        <br>
+        🔹 спроси о чём угодно: космос, наука, код, игры, психология…<br>
+        🔹 <b>«напиши игру»</b> или <b>«напиши сайт»</b> — соберу рабочий код<br>
+        🔹 <b>«видео закат»</b> или <b>«нарисуй космос»</b> — сгенерируй ролик и картинку<br>
+        🔹 угости смайликом 🍕 — подниму настроение · <b>«запомни, что ...»</b> — запомню навсегда
+      </div>`;
+    chatLogEl.appendChild(empty);
+    return;
+  }
+  for (const m of chat.messages) {
+    const wrap = document.createElement("div");
+    wrap.className = "msg " + (m.role === "user" ? "user" : "bot");
+
+    const who = document.createElement("div");
+    who.className = "who";
+    who.textContent = m.role === "user" ? "Вы" : "IrisNet";
+
+    const bubble = document.createElement("div");
+    bubble.className = "bubble";
+    if (m.role === "user") {
+      bubble.textContent = m.text;
+    } else {
+      if (m.source) {
+        const tag = document.createElement("span");
+        tag.className = "tag";
+        tag.textContent = sourceLabel(m.source);
+        bubble.appendChild(tag);
+        if (m.text.trim().length) bubble.appendChild(document.createTextNode(" "));
+      }
+      const body = document.createElement("div");
+      body.appendChild(renderBotBubble(m.text));
+      if (m.generator) body.appendChild(buildGeneratorCard(m.generator));
+      bubble.appendChild(body);
+    }
+
+    wrap.appendChild(who);
+    wrap.appendChild(bubble);
+    chatLogEl.appendChild(wrap);
+  }
+  chatLogEl.scrollTop = chatLogEl.scrollHeight;
+}
+
+function sourceLabel(src) {
+  switch (src) {
+    case "iris": return "ирисы";
+    case "math": return "математика";
+    case "time": return "время";
+    case "memory": return "память";
+    case "brain": return "нейросеть";
+    case "knowledge": return "знания";
+    case "smart": return "собеседник";
+    case "mood": return "настроение";
+    case "code": return "код";
+    case "video": return "видео";
+    case "image": return "картинка";
+    case "offline": return "офлайн";
+    case "error": return "ошибка";
+    case "empty": return "—";
+    default: return src || "";
+  }
+}
+
+/* ============================================================
+   Генератор видео и картинок: Canvas, 60 FPS
+   ============================================================ */
+const GEN_W = 640, GEN_H = 360;
+
+function mulberry32(seed) {
+  let a = (seed | 0) || 1;
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function hexTint(hex, alpha) {
+  const h = (hex || "#ffffff").replace("#", "");
+  const v = parseInt(h.length === 3 ? h.split("").map(c => c + c).join("") : h, 16);
+  const r = (v >> 16) & 255, g = (v >> 8) & 255, b = v & 255;
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
+function drawScene(ctx, W, H, scene, palette, t, rng) {
+  const P = (palette && palette.length >= 4) ? palette : ["#140b2e", "#4c1d95", "#8b5cf6", "#22d3ee"];
+  const c0 = P[0], c1 = P[1], c2 = P[2], c3 = P[3];
+
+  // фон — мягкий градиент от тёмного к акцентному
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, c0);
+  bg.addColorStop(0.65, c1);
+  bg.addColorStop(1, c0);
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  if (scene === "космос") {
+    // туманность — мягкие градиентные пятна
+    for (let i = 0; i < 3; i++) {
+      const gx = W * (0.25 + i * 0.28) + Math.sin(t * 0.12 + i * 2) * 40;
+      const gy = H * 0.42 + Math.cos(t * 0.09 + i) * 30;
+      const gr = ctx.createRadialGradient(gx, gy, 0, gx, gy, 190 + i * 40);
+      gr.addColorStop(0, hexTint(c2, 0.42));
+      gr.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = gr;
+      ctx.fillRect(0, 0, W, H);
+    }
+    // звёзды — мерцают синусоидально
+    for (let i = 0; i < 140; i++) {
+      const sx = (rng() * W);
+      const sy = (rng() * H * 0.8);
+      const tw = 0.5 + 0.5 * Math.sin(t * (1.2 + rng() * 2.4) + rng() * 6.28);
+      const sr = 0.6 + rng() * 1.7;
+      ctx.fillStyle = hexTint(c3, 0.25 + 0.75 * tw);
+      ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
+    }
+    // планета с сиянием
+    const px = W * 0.72, py = H * 0.52, pr = H * 0.2;
+    const glow = ctx.createRadialGradient(px, py, pr * 0.6, px, py, pr * 3);
+    glow.addColorStop(0, hexTint(c3, 0.5)); glow.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+    const pg = ctx.createRadialGradient(px - pr * 0.35, py - pr * 0.35, pr * 0.15, px, py, pr);
+    pg.addColorStop(0, hexTint(c3, 0.95));
+    pg.addColorStop(1, hexTint(c1, 0.9));
+    ctx.fillStyle = pg;
+    ctx.beginPath(); ctx.arc(px, py, pr, 0, Math.PI * 2); ctx.fill();
+    // кольцо
+    ctx.save(); ctx.translate(px, py); ctx.rotate(-0.32 + Math.sin(t * 0.25) * 0.05);
+    ctx.strokeStyle = hexTint(c2, 0.65); ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.ellipse(0, 0, pr * 1.72, pr * 0.42, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+    // падающая звезда каждые ~3 с
+    const shard = (t % 3.4) / 3.4;
+    if (shard < 0.32) {
+      const sx = W * (0.08 + shard * 1.25), sy = H * (0.18 + shard * 0.62);
+      const grad = ctx.createLinearGradient(sx - 55, sy - 13, sx, sy);
+      grad.addColorStop(0, "rgba(0,0,0,0)");
+      grad.addColorStop(1, hexTint(c3, 0.95));
+      ctx.strokeStyle = grad; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(sx - 55, sy - 13); ctx.lineTo(sx, sy); ctx.stroke();
+    }
+  } else if (scene === "закат") {
+    // тёплое небо
+    const sky = ctx.createLinearGradient(0, 0, 0, H * 0.78);
+    sky.addColorStop(0, c0); sky.addColorStop(0.55, c1); sky.addColorStop(1, c2);
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H * 0.78);
+    // солнце
+    const sx = W * 0.5, sy = H * 0.62, sr = H * 0.16 + Math.sin(t * 0.8) * 4;
+    const sunGlow = ctx.createRadialGradient(sx, sy, 0, sx, sy, sr * 3.4);
+    sunGlow.addColorStop(0, hexTint(c3, 0.95)); sunGlow.addColorStop(0.35, hexTint(c2, 0.55)); sunGlow.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = sunGlow; ctx.fillRect(0, 0, W, H * 0.8);
+    const sg = ctx.createRadialGradient(sx - sr * 0.2, sy - sr * 0.2, sr * 0.2, sx, sy, sr);
+    sg.addColorStop(0, "#fff7ed"); sg.addColorStop(1, c3);
+    ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
+    // облака — бегут
+    ctx.fillStyle = hexTint(c3, 0.16);
+    for (let i = 0; i < 4; i++) {
+      const off = ((t * (14 + i * 6)) % (W + 420)) - 210;
+      const cy = H * (0.2 + i * 0.13);
+      ctx.beginPath(); ctx.ellipse(off, cy, 170, 22, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    // море
+    const sea = ctx.createLinearGradient(0, H * 0.78, 0, H);
+    sea.addColorStop(0, c1); sea.addColorStop(1, c0);
+    ctx.fillStyle = sea; ctx.fillRect(0, H * 0.78, W, H * 0.22);
+    // блики на море
+    for (let i = 0; i < 40; i++) {
+      const ly = H * (0.8 + rng() * 0.18);
+      const lx = ((rng() * W + Math.sin(t * 1.6 + i) * 34) % (W + 80)) - 40;
+      ctx.fillStyle = hexTint(c3, 0.14 + 0.13 * Math.sin(t * 2 + i * 0.8));
+      ctx.fillRect(lx, ly, 42 + rng() * 60, 2.2);
+    }
+    // силуэт берега
+    ctx.fillStyle = "#0a0614";
+    ctx.beginPath(); ctx.moveTo(0, H * 0.78);
+    for (let x = 0; x <= W; x += 16) ctx.lineTo(x, H * 0.775 + Math.sin(x * 0.012 + 1.6) * 9 + Math.sin(x * 0.05) * 5);
+    ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+  } else if (scene === "океан") {
+    // небо
+    const sky = ctx.createLinearGradient(0, 0, 0, H * 0.55);
+    sky.addColorStop(0, c0); sky.addColorStop(1, c2);
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H * 0.55);
+    // солнце
+    const sx = W * 0.7, sy = H * 0.22;
+    const sg = ctx.createRadialGradient(sx, sy, 0, sx, sy, 150);
+    sg.addColorStop(0, hexTint(c3, 0.85)); sg.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = sg; ctx.fillRect(0, 0, W, H * 0.55);
+    // волны — 3 слоя синусов
+    for (let layer = 0; layer < 3; layer++) {
+      const baseY = H * (0.52 + layer * 0.1);
+      const amp = 14 + layer * 12;
+      const speed = 0.9 + layer * 0.6;
+      ctx.fillStyle = hexTint(layer === 0 ? c2 : (layer === 1 ? c1 : c0), 0.72 - layer * 0.12);
+      ctx.beginPath(); ctx.moveTo(0, H);
+      ctx.lineTo(0, baseY);
+      for (let x = 0; x <= W; x += 8) {
+        const y = baseY + Math.sin((x * 0.012) + t * speed + layer * 1.4) * amp
+                             + Math.sin((x * 0.03) - t * speed * 1.4 + layer) * 5;
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+    }
+    // брызги на гребнях
+    for (let i = 0; i < 22; i++) {
+      const fx = ((rng() * W + t * 40) % (W + 60)) - 30;
+      const fy = H * 0.52 + Math.sin(fx * 0.012 + t * 0.9) * 18;
+      ctx.fillStyle = hexTint(c3, 0.5);
+      ctx.beginPath(); ctx.arc(fx, fy, 1.6 + rng() * 2, 0, Math.PI * 2); ctx.fill();
+    }
+  } else if (scene === "лес") {
+    // небо
+    const sky = ctx.createLinearGradient(0, 0, 0, H * 0.62);
+    sky.addColorStop(0, c0); sky.addColorStop(1, c1);
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H * 0.62);
+    // лунный свет
+    const lx = W * 0.78, ly = H * 0.2;
+    const lg = ctx.createRadialGradient(lx, ly, 0, lx, ly, 130);
+    lg.addColorStop(0, hexTint(c3, 0.8)); lg.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = lg; ctx.fillRect(0, 0, W, H * 0.62);
+    // туманные полосы
+    for (let i = 0; i < 3; i++) {
+      const ty = H * (0.36 + i * 0.11);
+      ctx.fillStyle = hexTint(c3, 0.07);
+      ctx.fillRect(0, ty, W, 18);
+    }
+    // деревья — 3 слоя силуэтов
+    for (let layer = 2; layer >= 0; layer--) {
+      const baseY = H * (0.72 + layer * 0.08);
+      const count = 9;
+      const dark = layer === 0 ? "#03120a" : (layer === 1 ? "#062317" : "#0a2f1f");
+      ctx.fillStyle = dark;
+      for (let i = 0; i < count; i++) {
+        const tx = (i + 0.5 + Math.sin(i * 7 + layer) * 0.3) * (W / count);
+        const th = H * (0.38 + rng() * 0.3);
+        const tw = 34 + rng() * 26;
+        ctx.beginPath();
+        ctx.moveTo(tx, baseY - th);
+        ctx.lineTo(tx - tw, baseY); ctx.lineTo(tx + tw, baseY);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = dark;
+        ctx.fillRect(tx - 6, baseY, 12, H - baseY);
+      }
+    }
+    // светлячки
+    for (let i = 0; i < 24; i++) {
+      const fx = (rng() * W + Math.sin(t * 0.6 + i * 1.7) * 40 + W) % W;
+      const fy = H * (0.42 + rng() * 0.4) + Math.cos(t * 0.9 + i) * 22;
+      const pulse = 0.35 + 0.65 * Math.abs(Math.sin(t * 1.8 + i * 0.9));
+      const g = ctx.createRadialGradient(fx, fy, 0, fx, fy, 7);
+      g.addColorStop(0, hexTint(c3, 0.95)); g.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(fx, fy, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = hexTint(c2, 0.95 * pulse);
+      ctx.beginPath(); ctx.arc(fx, fy, 2.2, 0, Math.PI * 2); ctx.fill();
+    }
+  } else if (scene === "город") {
+    // ночное небо
+    const sky = ctx.createLinearGradient(0, 0, 0, H * 0.7);
+    sky.addColorStop(0, c0); sky.addColorStop(1, c1);
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H * 0.7);
+    // звёзды
+    for (let i = 0; i < 60; i++) {
+      const sx = rng() * W, sy = rng() * H * 0.5;
+      const tw = 0.3 + 0.7 * Math.abs(Math.sin(t * 1.4 + rng() * 6.28));
+      ctx.fillStyle = hexTint(c3, tw);
+      ctx.fillRect(sx, sy, 1.5, 1.5);
+    }
+    // Луна
+    const lx = W * 0.82, ly = H * 0.16;
+    const lg = ctx.createRadialGradient(lx, ly, 0, lx, ly, 70);
+    lg.addColorStop(0, hexTint(c3, 0.9)); lg.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = lg; ctx.fillRect(0, 0, W, H * 0.5);
+    ctx.fillStyle = "#f8fafc"; ctx.beginPath(); ctx.arc(lx, ly, 26, 0, Math.PI * 2); ctx.fill();
+    // здания — 3 слоя
+    const layers = [
+      { baseY: H * 0.74, color: "#131027", count: 8, cap: H * 0.34 },
+      { baseY: H * 0.82, color: "#0d0a1e", count: 7, cap: H * 0.46 },
+      { baseY: H * 0.92, color: "#070512", count: 6, cap: H * 0.6 },
+    ];
+    for (let li = 0; li < layers.length; li++) {
+      const L = layers[li];
+      const step = W / L.count;
+      for (let i = 0; i < L.count; i++) {
+        const bw = step * (0.66 + rng() * 0.28);
+        const bh = L.cap * (0.55 + rng() * 0.6);
+        const bx = i * step + (step - bw) / 2;
+        const by = L.baseY - bh;
+        ctx.fillStyle = L.color;
+        ctx.fillRect(bx, by, bw, bh + H - L.baseY);
+        // окна — мерцают
+        const rows = Math.floor(bh / 16);
+        const cols = Math.floor(bw / 14);
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            if (rng() > 0.62) continue;
+            const flick = 0.5 + 0.5 * Math.sin(t * (0.6 + rng() * 1.6) + r * 1.7 + c * 2.3 + li * 3);
+            ctx.fillStyle = hexTint(c2, 0.25 + 0.7 * flick);
+            ctx.fillRect(bx + 6 + c * 14, by + 8 + r * 16, 5, 7);
+          }
+        }
+        // неоновая вывеска
+        if (li === 1 && i === 2) {
+          ctx.fillStyle = hexTint(c3, 0.85);
+          ctx.fillRect(bx + 6, by + 6, bw - 12, 4);
+        }
+      }
+    }
+    // неоновый свет от города
+    const neon = ctx.createLinearGradient(0, H * 0.75, 0, H);
+    neon.addColorStop(0, hexTint(c3, 0.28)); neon.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = neon; ctx.fillRect(0, H * 0.72, W, H * 0.28);
+  } else if (scene === "огонь") {
+    // тёмное небо
+    const bg2 = ctx.createLinearGradient(0, 0, 0, H);
+    bg2.addColorStop(0, c0); bg2.addColorStop(1, c1);
+    ctx.fillStyle = bg2; ctx.fillRect(0, 0, W, H);
+    // раскалённый пол
+    const floor = ctx.createLinearGradient(0, H * 0.72, 0, H);
+    floor.addColorStop(0, "rgba(0,0,0,0)"); floor.addColorStop(1, hexTint(c2, 0.95));
+    ctx.fillStyle = floor; ctx.fillRect(0, H * 0.7, W, H * 0.3);
+    // пламя — 24 клуба градиентов
+    for (let i = 0; i < 24; i++) {
+      const fx = W * (0.18 + (i / 24) * 0.64) + Math.sin(t * 1.7 + i * 2.1) * 26;
+      const fy = H * 0.86 - Math.abs(Math.sin(t * 2.3 + i * 1.6)) * (H * 0.4);
+      const fr = 55 + Math.sin(t * 2 + i) * 22 + i * 0.6;
+      const g = ctx.createRadialGradient(fx, fy, 0, fx, fy, fr);
+      g.addColorStop(0, hexTint(c3, 0.95));
+      g.addColorStop(0.35, hexTint(c2, 0.75));
+      g.addColorStop(0.7, hexTint(c1, 0.4));
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(fx, fy, fr, 0, Math.PI * 2); ctx.fill();
+    }
+    // искры — летят вверх
+    for (let i = 0; i < 36; i++) {
+      const sx = W * 0.14 + rng() * W * 0.72;
+      const sy = (H - ((t * (120 + rng() * 120)) % (H * 1.1)));
+      const drift = Math.sin(t * 2 + i * 1.9) * 40;
+      ctx.fillStyle = hexTint(c3, 0.55 + 0.45 * Math.sin(t * 3 + i));
+      ctx.beginPath(); ctx.arc(sx + drift, sy, 1.8 + rng() * 1.6, 0, Math.PI * 2); ctx.fill();
+    }
+  } else if (scene === "дождь") {
+    // небо
+    const sky = ctx.createLinearGradient(0, 0, 0, H * 0.55);
+    sky.addColorStop(0, c0); sky.addColorStop(1, c2);
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H * 0.55);
+    // силуэт города
+    ctx.fillStyle = "#0a0e18";
+    for (let i = 0; i < 16; i++) {
+      const bw = 40 + rng() * 70, bh = H * (0.2 + rng() * 0.28);
+      ctx.fillRect(i * (W / 16) + rng() * 12, H * 0.55 - bh, bw, bh);
+    }
+    // дождь — короткие полосы сверху вниз
+    for (let i = 0; i < 150; i++) {
+      const rx = (rng() * (W + 120)) - 60;
+      const ry = ((t * (620 + rng() * 260)) % (H + 160)) - 80;
+      ctx.strokeStyle = hexTint(c3, 0.18 + rng() * 0.3);
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 8, ry + 34); ctx.stroke();
+    }
+    // лужи
+    ctx.fillStyle = hexTint(c3, 0.12);
+    ctx.fillRect(0, H * 0.74, W, H * 0.26);
+    // блики на лужах
+    for (let i = 0; i < 24; i++) {
+      const lx = rng() * W;
+      const ripple = (t * 90 + i * 40) % 140;
+      ctx.strokeStyle = hexTint(c3, 0.28 * (1 - ripple / 140));
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.ellipse(lx, H * (0.78 + rng() * 0.18), 10 + ripple * 0.6, 4 + ripple * 0.18, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+  } else if (scene === "снег") {
+    // небо
+    const sky = ctx.createLinearGradient(0, 0, 0, H * 0.62);
+    sky.addColorStop(0, c0); sky.addColorStop(1, c1);
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H * 0.62);
+    // звёзды/лунный свет
+    const lx = W * 0.72, ly = H * 0.18;
+    const lg = ctx.createRadialGradient(lx, ly, 0, lx, ly, 120);
+    lg.addColorStop(0, hexTint(c3, 0.85)); lg.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = lg; ctx.fillRect(0, 0, W, H * 0.62);
+    // далёкие холмы
+    ctx.fillStyle = "#101d31";
+    ctx.beginPath(); ctx.moveTo(0, H * 0.58);
+    for (let x = 0; x <= W; x += 20) ctx.lineTo(x, H * 0.58 + Math.sin(x * 0.008 + 1.2) * 34);
+    ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+    // снег — крупинки
+    for (let i = 0; i < 160; i++) {
+      const sx = (rng() * (W + 60)) - 30 + Math.sin(t * 0.9 + i * 1.3) * 22;
+      const sy = ((t * (46 + rng() * 68)) % (H + 70)) - 40;
+      ctx.fillStyle = hexTint(c3, 0.5 + rng() * 0.5);
+      ctx.beginPath(); ctx.arc(sx, sy, 1.2 + rng() * 2.6, 0, Math.PI * 2); ctx.fill();
+    }
+    // пол
+    ctx.fillStyle = "#e8eef6";
+    ctx.beginPath(); ctx.moveTo(0, H * 0.84);
+    for (let x = 0; x <= W; x += 24) ctx.lineTo(x, H * 0.84 + Math.sin(x * 0.01 + 2.4) * 14);
+    ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+  } else if (scene === "кот") {
+    // уютная сцена: лампа, тёплый свет, спящий кот
+    const glow = ctx.createRadialGradient(W * 0.24, H * 0.24, 0, W * 0.24, H * 0.24, H * 0.95);
+    glow.addColorStop(0, hexTint(c2, 0.55));
+    glow.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+    // окно с ночным небом и звездой
+    const wx = W * 0.6, wy = H * 0.1, ww = W * 0.3, wh = H * 0.4;
+    ctx.fillStyle = "#0a061a"; ctx.fillRect(wx - 6, wy - 6, ww + 12, wh + 12);
+    const skyG = ctx.createLinearGradient(0, wy, 0, wy + wh);
+    skyG.addColorStop(0, "#1e1b4b"); skyG.addColorStop(1, "#312e81");
+    ctx.fillStyle = skyG; ctx.fillRect(wx, wy, ww, wh);
+    for (let i = 0; i < 14; i++) {
+      const sx = wx + rng() * ww, sy = wy + rng() * wh;
+      const tw = 0.5 + 0.5 * Math.sin(t * (1.1 + rng() * 2) + rng() * 6.28);
+      ctx.fillStyle = hexTint("#e0e7ff", 0.3 + 0.7 * tw);
+      ctx.beginPath(); ctx.arc(sx, sy, 0.9 + rng() * 1.2, 0, Math.PI * 2); ctx.fill();
+    }
+    // луна в окне
+    ctx.fillStyle = "#fef3c7";
+    ctx.beginPath(); ctx.arc(wx + ww * 0.68, wy + wh * 0.3, 13, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#1e1b4b";
+    ctx.beginPath(); ctx.arc(wx + ww * 0.68 - 5, wy + wh * 0.28, 11, 0, Math.PI * 2); ctx.fill();
+    // рама окна
+    ctx.strokeStyle = "#0a0616"; ctx.lineWidth = 6;
+    ctx.strokeRect(wx - 6, wy - 6, ww + 12, wh + 12);
+    ctx.beginPath(); ctx.moveTo(wx + ww / 2, wy); ctx.lineTo(wx + ww / 2, wy + wh); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(wx, wy + wh / 2); ctx.lineTo(wx + ww, wy + wh / 2); ctx.stroke();
+    // подстаканник-ковёр
+    ctx.fillStyle = c0;
+    ctx.beginPath(); ctx.ellipse(W * 0.3, H * 0.9, W * 0.3, H * 0.1, 0, 0, Math.PI * 2); ctx.fill();
+    // кот — спит, дышит, синяя ауры и тёплая подсветка
+    const breathe = Math.sin(t * 1.4) * 0.03;
+    const cx = W * 0.28, cy = H * 0.74;
+    const bw = W * 0.19, bh = H * 0.2 * (1 + breathe);
+    ctx.fillStyle = "#120a20";
+    // тело
+    ctx.beginPath(); ctx.ellipse(cx, cy, bw, bh, 0, 0, Math.PI * 2); ctx.fill();
+    // голова
+    const hx = cx + bw * 0.52, hy = cy - bh * 0.82;
+    ctx.beginPath(); ctx.arc(hx, hy, H * 0.105, 0, Math.PI * 2); ctx.fill();
+    // уши
+    ctx.beginPath(); ctx.moveTo(hx - H * 0.085, hy - H * 0.05); ctx.lineTo(hx - H * 0.14, hy - H * 0.19); ctx.lineTo(hx - H * 0.015, hy - H * 0.1); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(hx + H * 0.04, hy - H * 0.1); ctx.lineTo(hx + H * 0.1, hy - H * 0.2); ctx.lineTo(hx + H * 0.14, hy - H * 0.02); ctx.closePath(); ctx.fill();
+    // хвостик
+    ctx.strokeStyle = "#120a20"; ctx.lineWidth = H * 0.04; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(cx - bw * 0.8, cy + bh * 0.3);
+    ctx.quadraticCurveTo(cx - bw * 1.4, cy + bh * 0.5, cx - bw * 1.5, cy - bh * 0.35 + Math.sin(t * 0.9) * 10);
+    ctx.stroke();
+    // закрытые глаза
+    ctx.strokeStyle = hexTint(c3, 0.9); ctx.lineWidth = 2.4; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(hx - H * 0.045, hy - H * 0.02); ctx.quadraticCurveTo(hx - H * 0.015, hy + H * 0.012, hx + H * 0.012, hy - H * 0.02); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(hx + H * 0.032, hy - H * 0.02); ctx.quadraticCurveTo(hx + H * 0.063, hy + H * 0.012, hx + H * 0.088, hy - H * 0.02); ctx.stroke();
+    // усы
+    ctx.strokeStyle = hexTint(c3, 0.55); ctx.lineWidth = 1.4;
+    for (const sgn of [-1, 1]) {
+      for (let i = 0; i < 2; i++) {
+        ctx.beginPath(); ctx.moveTo(hx + sgn * H * 0.045, hy + i * 3 - 2);
+        ctx.lineTo(hx + sgn * H * 0.24, hy - 6 + i * 10); ctx.stroke();
+      }
+    }
+    // лёгкое теплое сияние от луча
+    const warm = ctx.createRadialGradient(hx, hy, 0, hx, hy, H * 0.14);
+    warm.addColorStop(0, hexTint(c2, 0.22)); warm.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = warm; ctx.beginPath(); ctx.arc(hx, hy, H * 0.15, 0, Math.PI * 2); ctx.fill();
+  } else {
+    // абстракция — плавающие градиентные пятна
+    for (let i = 0; i < 5; i++) {
+      const bx = W * (0.15 + (i / 5) * 0.7) + Math.sin(t * 0.35 + i * 1.9) * 110;
+      const by = H * (0.3 + rng() * 0.4) + Math.cos(t * 0.28 + i * 2.3) * 90;
+      const gr = ctx.createRadialGradient(bx, by, 0, bx, by, 190 + rng() * 80);
+      gr.addColorStop(0, hexTint(i % 2 ? c2 : c3, 0.75));
+      gr.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
+    }
+    // светящаяся сетка-волн
+    for (let r = 0; r < 5; r++) {
+      const y = H * (0.3 + r * 0.13) + Math.sin(t * 0.9 + r) * 26;
+      ctx.strokeStyle = hexTint(r % 2 ? c2 : c3, 0.35);
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (let x = 0; x <= W; x += 12) ctx.lineTo(x, y + Math.sin(x * 0.014 + t * 1.1 + r * 1.4) * 26);
+      ctx.stroke();
+    }
+    // крошечная пыль
+    for (let i = 0; i < 42; i++) {
+      const px = rng() * W, py = rng() * H;
+      const tw = 0.3 + 0.7 * Math.abs(Math.sin(t * 1.6 + i));
+      ctx.fillStyle = hexTint(c3, tw);
+      ctx.beginPath(); ctx.arc(px, py, 1.4 + rng(), 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  // виньетка — картинка держится в рамке
+  const vig = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.42, W / 2, H / 2, Math.max(W, H) * 0.75);
+  vig.addColorStop(0, "rgba(0,0,0,0)"); vig.addColorStop(1, "rgba(0,0,0,0.42)");
+  ctx.fillStyle = vig; ctx.fillRect(0, 0, W, H);
+}
+
+function buildGeneratorCard(spec) {
+  const wrap = document.createElement("div");
+  wrap.className = "gen-card";
+  wrap.dataset.gid = "g" + Date.now() + Math.random().toString(16).slice(2);
+
+  const isVideo = spec.kind === "video";
+  const isNeural = spec.kind === "image" && spec.neural && spec.img_src;
+
+  const stage = document.createElement("div");
+  stage.className = "gen-canvas-wrap";
+  let canvas = null;
+  let neuralImg = null;
+  if (isNeural) {
+    stage.classList.add("gen-img-stage");
+    neuralImg = document.createElement("img");
+    neuralImg.className = "gen-img";
+    neuralImg.src = spec.img_src;
+    neuralImg.alt = spec.title || "Картинка";
+    neuralImg.loading = "lazy";
+    stage.appendChild(neuralImg);
+  } else {
+    canvas = document.createElement("canvas");
+    canvas.width = GEN_W; canvas.height = GEN_H;
+    stage.appendChild(canvas);
+    const progress = document.createElement("div");
+    progress.className = "gen-progress";
+    stage.appendChild(progress);
+  }
+  wrap.appendChild(stage);
+
+  const bar = document.createElement("div");
+  bar.className = "gen-bar";
+  const meta = document.createElement("div");
+  meta.className = "gen-meta";
+  meta.innerHTML = "";
+  const kindLabel = document.createElement("span");
+  kindLabel.textContent = isVideo ? "🎬 Живой ролик" : isNeural ? "🎨 Нейрокартинка" : "🎨 Картинка";
+  meta.appendChild(kindLabel);
+  const small = document.createElement("small");
+  small.textContent = isVideo ? "«" + spec.title + "» · 60 FPS · запись 5 секунд"
+    : isNeural ? "«" + spec.title + "» · нейросетевая генерация"
+    : "«" + spec.title + "» · HTML5 Canvas";
+  meta.appendChild(small);
+  const right = document.createElement("div");
+  right.style.display = "flex"; right.style.alignItems = "center"; right.style.gap = "10px"; right.style.flexWrap = "wrap";
+  const status = document.createElement("span");
+  status.className = "gen-status";
+  status.textContent = isVideo ? "готов" : isNeural ? "готово" : "готов";
+  const dl = document.createElement("button");
+  dl.className = "gen-dl-btn";
+  dl.textContent = isVideo ? "⬇ Скачать видео (.webm)" : "⬇ Скачать картинку (.png)";
+  right.appendChild(status); right.appendChild(dl);
+  bar.appendChild(meta); bar.appendChild(right);
+  wrap.appendChild(bar);
+
+  const rng = mulberry32(Date.now() & 0xffffffff);
+  const ctx = canvas ? canvas.getContext("2d") : null;
+  const progressEl = stage.querySelector(".gen-progress");
+
+  // нейрокартинка: скачивание через Blob + a.click()
+  if (isNeural) {
+    neuralImg.addEventListener("error", () => { status.textContent = "нет связи с генератором"; });
+    // конвертируем в PNG через канвас, чтобы файл действительно был .png
+    dl.addEventListener("click", () => {
+      status.textContent = "…";
+      try {
+        const w = neuralImg.naturalWidth || 1024;
+        const h = neuralImg.naturalHeight || 1024;
+        const c = document.createElement("canvas");
+        c.width = w; c.height = h;
+        const cx = c.getContext("2d");
+        cx.drawImage(neuralImg, 0, 0, w, h);
+        c.toBlob((blob) => {
+          if (!blob) { status.textContent = "не удалось"; return; }
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url; a.download = "irisnet_art.png";
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          status.textContent = "✓ сохранено";
+        }, "image/png");
+      } catch (e) {
+        // фолбэк: скачиваем исходный файл как есть
+        fetch(spec.img_src).then(r => r.blob()).then(blob => {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url; a.download = "irisnet_art.png";
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          status.textContent = "✓ сохранено";
+        }).catch(() => { status.textContent = "не удалось"; });
+      }
+    });
+    return wrap;
+  }
+
+  if (isVideo) {
+    // живая анимация — setInterval (устойчивее rAF в фоновых вкладках)
+    const start = performance.now();
+    const tickLoop = () => {
+      if (!canvas.isConnected) return;
+      const t = (performance.now() - start) / 1000;
+      drawScene(ctx, GEN_W, GEN_H, spec.scene, spec.palette, t, rng);
+    };
+    tickLoop(); // первая отрисовка сразу
+    let intervalId = setInterval(tickLoop, 16);
+    // очистим interval, когда карточка уйдёт из DOM
+    const obs = new MutationObserver(() => {
+      if (!canvas.isConnected) { clearInterval(intervalId); obs.disconnect(); }
+    });
+    obs.observe(document.body, { childList: true, subtree: true });
+
+    dl.addEventListener("click", () => {
+      if (!canvas.isConnected) return;
+      if (window._activeRecording) { status.textContent = "уже записываем"; return; }
+      const mime = pickVideoMime();
+      const stream = canvas.captureStream(60);
+      let recorder;
+      try { recorder = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined); }
+      catch (e) { status.textContent = "не поддерживается"; return; }
+      const chunks = [];
+      recorder.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+      recorder.onstop = () => {
+        const type = recorder.mimeType || (mime || "video/webm");
+        const blob = new Blob(chunks, { type });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = "irisnet_video.webm";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        status.textContent = "✓ сохранено";
+        progressEl.style.width = "0%";
+        dl.classList.remove("recording"); dl.disabled = false;
+        dl.textContent = "⬇ Скачать видео (.webm)";
+        window._activeRecording = false;
+        sendBtn.disabled = false;
+        renderChat();
+        stream.getTracks().forEach(tr => tr.stop());
+      };
+      window._activeRecording = true;
+      dl.classList.add("recording"); dl.disabled = true;
+      sendBtn.disabled = true;
+      status.textContent = "запись…";
+      progressEl.style.width = "0%";
+      const t0 = performance.now();
+      const tick = () => {
+        const el = (performance.now() - t0) / 1000;
+        const pct = Math.min(1, el / 5);
+        progressEl.style.width = (pct * 100).toFixed(1) + "%";
+        dl.textContent = "⏺ Запись… " + Math.min(el, 5).toFixed(1) + "с";
+        if (el < 5 && recorder.state === "recording") {
+          setTimeout(tick, 120);
+        } else {
+          try { recorder.stop(); } catch (e) { /* уже остановлен */ }
+        }
+      };
+      recorder.start(250);
+      setTimeout(tick, 100);
+    });
+  } else {
+    // изображение — один живой кадр с хорошей композицией
+    drawScene(ctx, GEN_W, GEN_H, spec.scene, spec.palette, 2.5, rng);
+    dl.addEventListener("click", () => {
+      status.textContent = "…";
+      canvas.toBlob((blob) => {
+        if (!blob) { status.textContent = "не удалось"; return; }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = "irisnet_art.png";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        status.textContent = "✓ сохранено";
+      }, "image/png");
+    });
+  }
+
+  return wrap;
+}
+
+function pickVideoMime() {
+  const candidates = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
+  for (const m of candidates) {
+    try { if (window.MediaRecorder && MediaRecorder.isTypeSupported(m)) return m; } catch (e) {}
+  }
+  return "";
+}
+
+function downloadTextFile(text, filename) {
+  const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+/* ============================================================
+   Отправка сообщения
+   ============================================================ */
+/* ============================================================
+   Автономный чат: Pollinations API + локальный запасной генератор
+   ============================================================ */
+const CREATOR_SECRET = "iris_boss_2026";
+const LS_CHARGES = "irisnet_guest_charges";
+
+function loadCreator() {
+  try { return localStorage.getItem(LS_CREATOR) === "1"; } catch (e) { return false; }
+}
+
+function getGuestCharges() {
+  const today = new Date().toDateString();
+  try {
+    const o = JSON.parse(localStorage.getItem(LS_CHARGES) || "{}");
+    if (o.day === today && typeof o.left === "number") return o.left;
+  } catch (e) {}
+  return 60;
+}
+
+function useGuestCharge() {
+  const today = new Date().toDateString();
+  const left = Math.max(0, getGuestCharges() - 1);
+  try { localStorage.setItem(LS_CHARGES, JSON.stringify({ day: today, left })); } catch (e) {}
+  return left;
+}
+
+function renderChargeStatus() {
+  if (!chargePill) return;
+  const isCreator = loadCreator();
+  if (isCreator) {
+    chargePill.textContent = "👑 Создатель • ∞";
+    chargePill.classList.add("is-creator");
+    chargePill.title = "Режим Создателя — полный безлимит";
+    chargePill.hidden = false;
+  } else {
+    const left = getGuestCharges();
+    chargePill.textContent = `⚡ Заряд: ${left}/60`;
+    chargePill.classList.remove("is-creator");
+    chargePill.title = "Остаток заряда гостя за сутки";
+    chargePill.hidden = false;
+  }
+}
+
+function detectMoodAndEnergy(text) {
+  const t = (text || "").toLowerCase();
+  if (/(груст|обид|зло|зол|тоск|расстро|плох|устал)/.test(t)) return { mood: "обижена", energy: 55 };
+  if (/(рад|весёл|круто|супер|класс|ура|ап|молодец|офиген|вкусно)/.test(t)) return { mood: "на хайпе", energy: 92 };
+  if (/(ед|кушать|вкусно|голод|закуска)/.test(t)) return { mood: "сытая и довольная", energy: 85 };
+  return { mood: "на хайпе", energy: 85 };
+}
+
+function localAnswer(text, mode) {
+  const t = (text || "").toLowerCase();
+  if (t.startsWith("/creator")) {
+    const parts = t.split(/\s+/);
+    const secret = parts[1] || "";
+    if (secret === CREATOR_SECRET.toLowerCase()) {
+      try { localStorage.setItem(LS_CREATOR, "1"); } catch (e) {}
+      renderChargeStatus();
+      return "👑 Создатель — добро пожаловать. Создательский режим включён: полный безлимит, без дневных лимитов.";
+    }
+    return "Увы, этот код не распознался. Если ты правда создатель — проверь, что секрет набран точно.";
+  }
+  if (/привет|здравств|поклон|хай|ку|добрый/.test(t)) return "Здравствуй! Я Ириска — живой разговорный интеллект. О чём поговорим?";
+  if (/кто ты|кто вы|расскажи о себе/.test(t)) return "Я — Ириска, живой разговорный интеллект. Самая своенравная, но честная штучка на этом свете.";
+  if (/статус|заряд|энергия|заряд/.test(t)) return "Работаю на 100%! ⚡ Заряд: 60/сутки, настроение «на хайпе», энергия 85/100.";
+  if (/игра/.test(t)) return "Хорошая идея! Давай сделаем игру — опиши, что хочешь: аркаду, головоломку или что-то посложнее.";
+  if (/сайт|веб|html|лендинг/.test(t)) return "Погнали создавать сайт! Опиши, что нужно — заголовок, цвета, блоки — соберу рабочий HTML/CSS/JS.";
+  if (/код|програм|python|javascript|js|питон|скрипт/.test(t)) return "С радостью помогу с кодом! Опиши задачу — напишу рабочий фрагмент на JavaScript или Python.";
+  if (/картин|нарис/.test(t)) return "Окей, нарисую картину! Напиши, что именно хочется в кадре.";
+  if (/видео|ролик/.test(t)) return "Видео — отлично! Опиши сцену, я соберу ролик на canvas.";
+  if (/почему|зачем|объясни|как сделать/.test(t)) return "Отличный вопрос! Постараюсь объяснить простыми словами — уточни, про что речь.";
+  if (/домаш|задачу|срок|урок|контрольн/.test(t)) return "Хорошо, разберём домашку по шагам. Сначала скажи, что за задача — покажу логику, но не украду твой результат.";
+  if (mode === "code") return "Я понял задачу по коду. Опиши, что именно должно делать — напишу рабочий фрагмент.";
+  if (mode === "tutor") return "Разберём шаги: 1) прочитай условие внимательно, 2) набросай план решения, 3) проверь ответ подстановкой. Начни — что за задача?";
+  return "Понял тебя, думаю… Мне нравится этот вопрос! Отвечу подробнее — уточни, что именно тебе нужно.";
+}
+
+async function sendMessage(userText) {
+  const chat = activeChat();
+  const text = (userText || "").trim();
+  if (!text || sendBtn.disabled) return;
+
+  // авто-заголовок чата
+  if (chat.title === "Новый чат") {
+    chat.title = text.slice(0, 46) + (text.length > 46 ? "…" : "");
+  }
+
+  const history = chat.messages.slice(-6).map(m => ({
+    role: m.role === "user" ? "user" : "assistant",
+    content: m.text,
+  }));
+
+  chat.messages.push({ role: "user", text });
+  persist(); renderSidebar(); renderChat();
+  inp.value = ""; resizeInput();
+  sendBtn.disabled = true;
+
+  // тизер «думает»
+  const thinking = document.createElement("div");
+  thinking.className = "msg bot";
+  thinking.innerHTML = `<div class="who">Ириска</div><div class="bubble"><span class="inline-code">Ириска думает…</span></div>`;
+  chatLogEl.appendChild(thinking);
+  chatLogEl.scrollTop = chatLogEl.scrollHeight;
+
+  const isCreator = loadCreator();
+  let left = null;
+  let answer = null;
+  let source = "fallback";
+
+  // Проверяем секрет создателя и дневной лимит
+  const secretMatch = text.trim().toLowerCase().startsWith("/creator");
+  if (!isCreator && !secretMatch) {
+    left = getGuestCharges();
+    if (left <= 0) {
+      answer = "Лимит заряда гостя на сегодня исчерпан (60 сообщений). Включи в глуши граф «Создатель» или жди завтра.";
+      source = "limit";
+    }
+  }
+
+  if (!answer) {
+    try {
+      const res = await fetch("https://text.pollinations.ai/openai", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "openai",
+          messages: [
+            { role: "system", content: "Ты — Ириска, живой разговорный интеллект. Характер: дерзкая, своенравная, но честная. Отвечаешь по делу, иногда шутишь. Без советов от «программатора», без безликих фраз. Отвечай на русском, кратко и живо." },
+            ...history,
+            { role: "user", content: text },
+          ],
+        }),
+        signal: AbortSignal.timeout(30000),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const content = (data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || "";
+        if (content && content.trim()) { answer = content.trim(); source = "iris"; }
+      }
+    } catch (err) { /* фоллбэк ниже */ }
+    if (!answer) {
+      // Локальный запасной генератор — характер Ириски
+      answer = localAnswer(text, currentMode);
+      source = "fallback";
+    }
+  }
+
+  if (!isCreator && !secretMatch) {
+    left = useGuestCharge();
+    renderChargeStatus();
+  }
+
+  // Настроение и энергия по тексту
+  const m = detectMoodAndEnergy(text);
+  if (updateMood) updateMood(m.mood, m.energy);
+
+  thinking.remove();
+
+  if (!answer.trim()) answer = "(пустой ответ — попробуйте переформулировать)";
+  const msg = { role: "assistant", text: answer, source };
+  chat.messages.push(msg);
+  persist(); renderSidebar(); renderChat();
+  sendBtn.disabled = false;
+
+  if (speakingEnabled) speak(answer);
+}
+
+/* ============================================================
+   Голос
+   ============================================================ */
+function speak(text) {
+  if (!("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  // убираем блоки кода — озвучиваем текст
+  const plain = text.replace(/```[\w-]*\n[\s\S]*?```/g, "… код …").replace(/\*\*/g, "").replace(/\n/g, " ").slice(0, 900);
+  if (!plain.trim()) return;
+  const u = new SpeechSynthesisUtterance(plain);
+  u.lang = "ru-RU";
+  u.rate = parseFloat(rateSelect.value) || 1;
+  u.pitch = parseFloat(pitchSelect.value) || 1;
+  u.onstart = () => { core.classList.add("speaking"); brandCore.classList.add("speaking"); };
+  u.onend = () => { core.classList.remove("speaking"); brandCore.classList.remove("speaking"); };
+  u.onerror = () => { core.classList.remove("speaking"); brandCore.classList.remove("speaking"); };
+  window.speechSynthesis.speak(u);
+}
+
+function stopSpeaking() {
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+    core.classList.remove("speaking");
+    brandCore.classList.remove("speaking");
+  }
+}
+
+function toggleSpeak() {
+  speakingEnabled = !speakingEnabled;
+  speakToggle.classList.toggle("on", speakingEnabled);
+  speakToggle.textContent = speakingEnabled ? "🔊 Озвучка вкл" : "🔇 Озвучка выкл";
+  if (!speakingEnabled) stopSpeaking();
+}
+
+function setupRecognition() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    micBtn.title = "Голосовой ввод не поддерживается в этом браузере";
+    micBtn.style.opacity = ".4";
+    micBtn.style.cursor = "not-allowed";
+    return;
+  }
+  recognition = new SR();
+  recognition.lang = "ru-RU";
+  recognition.interimResults = true;
+  recognition.maxAlternatives = 1;
+
+  recognition.onstart = () => {
+    listening = true;
+    micBtn.classList.add("listening");
+    micBtn.textContent = "⏹";
+  };
+  recognition.onresult = (event) => {
+    let interim = "";
+    let finalText = "";
+    for (let i = 0; i < event.results.length; i++) {
+      if (event.results[i].isFinal) finalText += event.results[i][0].transcript;
+      else interim += event.results[i][0].transcript;
+    }
+    const live = (finalText + interim).trim();
+    if (live) {
+      inp.value = live;
+      resizeInput();
+    }
+  };
+  recognition.onend = () => {
+    listening = false;
+    micBtn.classList.remove("listening");
+    micBtn.textContent = "🎤";
+    if (inp.value.trim()) sendMessage(inp.value);  // авто-отправка после окончания диктовки
+  };
+  recognition.onerror = (e) => {
+    listening = false;
+    micBtn.classList.remove("listening");
+    micBtn.textContent = "🎤";
+    if (e.error !== "no-speech" && e.error !== "aborted") {
+      hint.textContent = "Ошибка голоса: " + e.error;
+    }
+  };
+}
+
+micBtn.addEventListener("click", () => {
+  if (!recognition) return;
+  if (listening) { recognition.stop(); return; }
+  try { recognition.start(); } catch (e) {}
+});
+
+/* ============================================================
+   Настроение и энергия
+   ============================================================ */
+const MOOD_FACES = {
+  "на хайпе": "⚡",
+  "сытая и довольная": "😋",
+  "ревнует": "😤",
+  "обижена": "😢",
+};
+
+function updateMood(mood, energy) {
+  if (!mood) return;
+  if (moodFace) moodFace.textContent = MOOD_FACES[mood] || "🙂";
+  if (moodText) moodText.textContent = mood;
+  const e = Math.max(0, Math.min(100, Number(energy)));
+  const val = isNaN(e) ? 0 : Math.round(e);
+  if (energyFill) energyFill.style.width = val + "%";
+  if (energyVal) energyVal.textContent = val;
+  if (moodPill) moodPill.title = `Настроение: ${mood} · энергия: ${val}/100`;
+}
+
+/* ============================================================
+   Состояние сервера
+   ============================================================ */
+async function checkServer() {
+  // Локальный статус: сайт полностью автономный, без обращения к серверу
+  setIndicator(dot, true);
+  setIndicator(sideDot, true);
+  brainStatus.textContent = "🟢 Онлайн 24/7";
+  sideStatus.textContent = "🟢 Онлайн 24/7";
+  offlineBanner.classList.remove("show");
+}
+
+function setIndicator(el, ok) {
+  el.classList.toggle("ok", ok);
+  el.classList.toggle("off", !ok);
+}
+
+/* ============================================================
+   Режимы / кнопки / события
+   ============================================================ */
+function setMode(mode) {
+  if (!["chat", "tutor", "code", "music"].includes(mode)) mode = "chat";
+  currentMode = mode;
+  persist();
+  modeSwitch.querySelectorAll("button").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.mode === mode);
+  });
+  const placeholders = {
+    chat: "Спроси Ириску что угодно…",
+    tutor: "Опиши задачу — Ириска разберёт по шагам…",
+    code: "Опиши, что нужно сгенерировать (Python / HTML / JS)…",
+    music: "",
+  };
+  const musicPanel = document.getElementById("musicPanel");
+  const chatLog = document.getElementById("chatLog");
+  const composer = document.querySelector(".composer");
+  if (mode === "music") {
+    if (musicPanel) musicPanel.hidden = false;
+    if (chatLog) chatLog.style.display = "none";
+    if (composer) composer.style.display = "none";
+    initMusic();
+  } else {
+    if (musicPanel) musicPanel.hidden = true;
+    if (chatLog) chatLog.style.display = "";
+    if (composer) composer.style.display = "";
+    inp.placeholder = placeholders[mode];
+    inp.focus();
+  }
+}
+
+modeSwitch.addEventListener("click", (e) => {
+  const btn = e.target.closest("button");
+  if (btn) setMode(btn.dataset.mode);
+});
+
+newChatBtn.addEventListener("click", () => {
+  const chat = { id: makeId(), title: "Новый чат", createdAt: Date.now(), messages: [] };
+  chats.push(chat);
+  activeId = chat.id;
+  persist(); renderSidebar(); renderChat();
+  inp.focus();
+});
+
+function resizeInput() {
+  inp.style.height = "auto";
+  inp.style.height = Math.min(inp.scrollHeight, 140) + "px";
+}
+
+inp.addEventListener("input", resizeInput);
+inp.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+    e.preventDefault();
+    sendMessage(inp.value);
+  }
+});
+
+sendBtn.addEventListener("click", () => sendMessage(inp.value));
+speakToggle.addEventListener("click", toggleSpeak);
+
+// Панель смайликов (угощения) и кнопки быстрого старта
+document.querySelectorAll(".treat-btn").forEach(btn => {
+  btn.addEventListener("click", () => sendMessage(btn.dataset.emoji));
+});
+document.querySelectorAll(".quick-btn[data-quick]").forEach(btn => {
+  btn.addEventListener("click", () => sendMessage(btn.dataset.quick));
+});
+// Кнопки генератора: отправляют готовую команду по умолчанию
+document.getElementById("videoBtn").addEventListener("click", () => sendMessage("видео закат над океаном"));
+document.getElementById("imageBtn").addEventListener("click", () => sendMessage("нарисуй закат над океаном"));
+
+/* ============================================================
+   🎵 Музыка: поиск Audius + мини-плеер + свои MP3
+   ============================================================ */
+const musicPanel = document.getElementById("musicPanel");
+const musicSearch = document.getElementById("musicSearch");
+const musicSearchBtn = document.getElementById("musicSearchBtn");
+const musicList = document.getElementById("musicList");
+const musicPlayer = document.getElementById("musicPlayer");
+const musicTrackName = document.getElementById("musicTrackName");
+const musicTrackArtist = document.getElementById("musicTrackArtist");
+const musicPrev = document.getElementById("musicPrev");
+const musicPlay = document.getElementById("musicPlay");
+const musicNext = document.getElementById("musicNext");
+const musicProgress = document.getElementById("musicProgress");
+const musicCur = document.getElementById("musicCur");
+const musicDur = document.getElementById("musicDur");
+const musicFile = document.getElementById("musicFile");
+
+const audioEl = new Audio();
+audioEl.preload = "metadata";
+let musicQueue = [];
+let musicIndex = -1;
+let musicMode = "search"; // "search" | "local"
+let musicLoaded = false;
+let musicBeats = null;
+
+function fmtTime(sec) {
+  if (!isFinite(sec) || sec < 0) return "0:00";
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return m + ":" + (s < 10 ? "0" : "") + s;
+}
+
+function updateMusicPlayerUI() {
+  if (musicIndex < 0 || musicIndex >= musicQueue.length) {
+    if (musicPlayer) musicPlayer.hidden = true;
+    return;
+  }
+  const track = musicQueue[musicIndex];
+  if (musicPlayer) musicPlayer.hidden = false;
+  if (musicTrackName) musicTrackName.textContent = track.name || "—";
+  if (musicTrackArtist) musicTrackArtist.textContent = track.artist || "—";
+  renderMusicList();
+}
+
+function renderMusicList() {
+  if (!musicList) return;
+  if (!musicQueue.length) {
+    musicList.innerHTML = '<div class="music-empty">Пиши название трека — например «Imagine» или «Synthwave». Поиск работает через Audius.</div>';
+    return;
+  }
+  musicList.innerHTML = "";
+  musicQueue.forEach((track, i) => {
+    const row = document.createElement("div");
+    row.className = "music-track" + (i === musicIndex ? " active" : "");
+    const art = document.createElement("div");
+    art.className = "music-art";
+    if (track.art) {
+      const img = document.createElement("img");
+      img.src = track.art;
+      img.alt = "";
+      img.style.cssText = "width:100%;height:100%;border-radius:8px;object-fit:cover;";
+      art.innerHTML = "";
+      art.appendChild(img);
+    } else {
+      art.textContent = "🎵";
+    }
+    const info = document.createElement("div");
+    info.style.minWidth = "0";
+    info.style.flex = "1";
+    const nm = document.createElement("div");
+    nm.className = "music-track-name";
+    nm.textContent = track.name || "—";
+    const ar = document.createElement("div");
+    ar.className = "music-track-artist";
+    ar.textContent = track.artist || "—";
+    info.appendChild(nm);
+    info.appendChild(ar);
+    row.appendChild(art);
+    row.appendChild(info);
+    const dur = document.createElement("span");
+    dur.className = "music-dur";
+    dur.textContent = track.duration ? fmtTime(track.duration) : "";
+    row.appendChild(dur);
+    row.addEventListener("click", () => playMusicTrack(i));
+    musicList.appendChild(row);
+  });
+}
+
+function playMusicTrack(i) {
+  if (i < 0 || i >= musicQueue.length) return;
+  musicIndex = i;
+  const track = musicQueue[i];
+  audioEl.src = track.url;
+  audioEl.play().catch(() => {});
+  updateMusicPlayerUI();
+}
+
+function nextMusicTrack() {
+  if (musicIndex + 1 < musicQueue.length) playMusicTrack(musicIndex + 1);
+}
+
+function prevMusicTrack() {
+  if (musicIndex - 1 >= 0) playMusicTrack(musicIndex - 1);
+}
+
+function toggleMusicPlay() {
+  if (musicIndex < 0) {
+    if (musicQueue.length) playMusicTrack(0);
+    return;
+  }
+  if (audioEl.paused) audioEl.play().catch(() => {});
+  else audioEl.pause();
+}
+
+async function searchAudius(query) {
+  const q = (query || "").trim();
+  if (!q) { renderMusicList(); return; }
+  if (musicList) musicList.innerHTML = '<div class="music-empty">Ищу треки…</div>';
+  try {
+    const res = await fetch("https://api.audius.co/v1/tracks/search?query=" + encodeURIComponent(q) + "&limit=10", {
+      headers: { "Authorization": "Token " + (localStorage.getItem("audius_token") || "") }
+    });
+    // Audius API допускает открытый поиск без токена в некоторых регионах
+    if (res.ok) {
+      const data = await res.json();
+      const found = (data && data.data) || [];
+      if (found.length) {
+        musicQueue = found.map(t => ({
+          name: (t.user && t.user.handle) ? (t.user.handle) + ": " + (t.title || "—") : (t.title || "—"),
+          artist: t.user && t.user.handle ? t.user.handle : (t.user ? t.user.name : "—"),
+          url: t.artwork && t.artwork.length ? null : null,
+          art: (t.artwork && t.artwork[0]) || null,
+          duration: t.duration ? t.duration / 1000 : 0,
+          id: t.id,
+        })).filter(t => t.art || t.name);
+        // Восстанавливаем url для обычных трейлеров (они уже внутри artwork или по id)
+        // Audius даёт прямой mp3 по /tracks/:id
+        musicQueue = musicQueue.map(t => ({ ...t, url: t.id ? "https://api.audius.co/v1/tracks/" + t.id + "/stream" : null })).filter(t => t.url);
+        musicMode = "search";
+        musicIndex = -1;
+        if (musicQueue.length) { updateMusicPlayerUI(); }
+        else { musicList.innerHTML = '<div class="music-empty">Ничего не найдено. Попробуй другое название.</div>'; }
+        return;
+      }
+    }
+  } catch (e) { /* сеть недоступна */ }
+  // Fallback: встроенный генератор — бесконечное Web Audio-радио
+  musicMode = "beats";
+  musicQueue = [{ name: "🎵 " + q + " (Web Audio)", artist: "IrisNet Radio", url: null, art: null, duration: 0, id: null }];
+  musicIndex = 0;
+  ensureBeats(q);
+  renderMusicList();
+  if (musicPlayer) musicPlayer.hidden = false;
+  if (musicTrackName) musicTrackName.textContent = musicQueue[0].name;
+  if (musicTrackArtist) musicTrackArtist.textContent = musicQueue[0].artist;
+}
+
+function ensureBeats(seedText) {
+  // Бесконечное Web Audio радио: генератор ритма, не требует ссылок
+  if (musicBeats) return;
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const master = ctx.createGain();
+  master.gain.value = 0.16;
+  master.connect(ctx.destination);
+  const seed = (seedText || "irisnet").length * 7;
+  const osc = ctx.createOscillator();
+  const filter = ctx.createBiquadFilter();
+  const gainNode = ctx.createGain();
+  osc.type = "sawtooth";
+  osc.frequency.value = 80 + (seed % 90);
+  filter.type = "lowpass";
+  filter.frequency.value = 600;
+  gainNode.gain.value = 0.5;
+  osc.connect(filter);
+  filter.connect(gainNode);
+  gainNode.connect(master);
+  osc.start();
+  const beat = setInterval(() => {
+    if (ctx.state !== "running") return;
+    gainNode.gain.cancelScheduledValues(ctx.currentTime);
+    gainNode.gain.setValueAtTime(0.5, ctx.currentTime);
+    gainNode.gain.linearRampToValueAtTime(0.08, ctx.currentTime + 0.18);
+  }, 480);
+  musicBeats = { ctx, osc, master, beat, gainNode };
+}
+
+function stopBeats() {
+  if (!musicBeats) return;
+  try { clearInterval(musicBeats.beat); musicBeats.osc.stop(); musicBeats.ctx.close(); } catch (e) {}
+  musicBeats = null;
+}
+
+function initMusic() {
+  if (!musicPanel) return;
+  if (musicLoaded) return;
+  musicLoaded = true;
+
+  if (musicSearchBtn) musicSearchBtn.addEventListener("click", () => searchAudius(musicSearch ? musicSearch.value : ""));
+  if (musicSearch) musicSearch.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") searchAudius(musicSearch.value);
+  });
+  if (musicPlay) musicPlay.addEventListener("click", toggleMusicPlay);
+  if (musicNext) musicNext.addEventListener("click", nextMusicTrack);
+  if (musicPrev) musicPrev.addEventListener("click", prevMusicTrack);
+
+  if (musicFile) musicFile.addEventListener("change", (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const url = URL.createObjectURL(f);
+    musicMode = "local";
+    musicQueue = [{ name: f.name.replace(/\.[^.]+$/, ""), artist: "Свой трек", url, art: null, duration: 0, id: null }];
+    musicIndex = 0;
+    updateMusicPlayerUI();
+    audioEl.src = url;
+    audioEl.play().catch(() => {});
+  });
+
+  audioEl.addEventListener("timeupdate", () => {
+    if (!audioEl.duration) return;
+    if (musicProgress) musicProgress.style.width = Math.min(100, (audioEl.currentTime / audioEl.duration) * 100) + "%";
+    if (musicCur) musicCur.textContent = fmtTime(audioEl.currentTime);
+    if (musicDur) musicDur.textContent = fmtTime(audioEl.duration);
+  });
+  audioEl.addEventListener("loadedmetadata", () => {
+    if (musicDur) musicDur.textContent = fmtTime(audioEl.duration);
+  });
+  audioEl.addEventListener("ended", () => {
+    if (musicMode === "search" && musicIndex + 1 < musicQueue.length) nextMusicTrack();
+    else if (musicMode === "local") stopBeats();
+  });
+  audioEl.addEventListener("play", () => { if (musicPlay) musicPlay.textContent = "⏸"; });
+  audioEl.addEventListener("pause", () => { if (musicPlay) musicPlay.textContent = "▶"; });
+}
+
+/* ============================================================
+   Инициализация + периодическое обновление статуса
+   ============================================================ */
+function init() {
+  try {
+    renderChargeStatus();
+    setMode(currentMode);
+    renderSidebar();
+    renderChat();
+    setupRecognition();
+    checkServer();
+    refreshStatus();
+    resizeInput();
+  } catch (e) {
+    console.warn("IrisNet init:", e);
+  }
+}
+/* try/catch — ни один компонент не должен валить всю страницу */
+init();
+</script>
+</body>
+</html>
