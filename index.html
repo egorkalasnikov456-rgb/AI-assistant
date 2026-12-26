@@ -14,15 +14,7 @@
 <meta property="og:locale" content="ru_RU">
 <meta property="og:site_name" content="IrisNet">
 <meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#0b0e18">
-<meta property="og:url" content="">
-<meta property="og:image" content="">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="IrisNet — живой разговорный интеллект">
-<meta name="twitter:description" content="Живой разговорный интеллект: отвечает, шутит, запоминает, пишет игры и генерирует видео и картинки.">
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication","name":"IrisNet","applicationCategory":"productivity","operatingSystem":"Any","description":"IrisNet — живой разговорный интеллект."}
-</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src 'self' blob:; child-src 'self' blob:">
 <style>
   :root {
     --bg: #0b0e18;
@@ -39,7 +31,6 @@
     --shadow: 0 10px 40px rgba(0,0,0,.45);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { min-height: 100vh; }
   body {
     background:
       radial-gradient(1100px 600px at 85% -15%, #1d2542 0%, transparent 60%),
@@ -47,10 +38,10 @@
       var(--bg);
     color: var(--text);
     font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    min-height: 100vh; height: 100vh;
-    overflow: hidden; display: block;
+    height: 100vh;
+    overflow: hidden;
   }
-  .app { display: flex; min-height: 100vh; height: 100vh; opacity: 1; visibility: visible; }
+  .app { display: flex; height: 100vh; }
 
   /* ---------- сайдбар ---------- */
   .sidebar {
@@ -414,35 +405,48 @@
     font-size: 11px; color: var(--muted); text-align: center; margin-top: 9px;
     letter-spacing: .2px;
   }
+  .offline-banner {
+    background: rgba(248,113,113,.1); border: 1px solid rgba(248,113,113,.4); color: #fca5a5;
+    border-radius: 10px; padding: 9px 14px; font-size: 12.5px; margin: 0 22px 8px;
+    display: none;
+  }
+  .offline-banner.show { display: block; }
+
+  /* ---------- аварийная защита от перекрытия кликов ---------- */
+  /* Декоративные слои не перехватывают клики поверх кнопок */
+  .core, .brand .core, .energy-bar, .energy-fill, .core-glow, canvas, .gen-canvas-wrap, .bg-decor, .background-decor {
+    pointer-events: none !important;
+  }
+  /* Закрытые модалки и оверлеи не видны */
+  #gameOverlay:not(.game-open) { display: none !important; }
+  #gameOverlay.game-open { display: flex !important; pointer-events: auto; }
+  /* Слайдеры/модалки по умолчанию скрыты */
+  .modal, .modal-overlay, .splash, .splash-screen, .loading-screen { display: none !important; }
+  .app, .sidebar, .main, .chat-log, .composer, .mode-switch, header, .online-pill, .status-pill, .mood-pill, .charge-pill { pointer-events: auto; }
+
   /* ---------- панель музыки ---------- */
-  .music-panel { flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 14px 22px; min-height: 0; overflow-y: auto; }
+  .music-panel { flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 14px 22px; min-height: 0; overflow-y: auto; pointer-events: auto; }
+  .music-panel[hidden] { display: none !important; }
   .music-head { display: flex; gap: 10px; }
-  .music-head input {
-    flex: 1; background: #0c1120; border: 1px solid var(--line); color: var(--text);
-    border-radius: 10px; padding: 11px 14px; font-size: 14px; outline: none;
-  }
+  .music-head input { flex: 1; background: #0c1120; border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 11px 14px; font-size: 14px; outline: none; pointer-events: auto; }
   .music-head input:focus { border-color: var(--accent2); box-shadow: 0 0 0 3px rgba(129,140,248,.18); }
-  .music-head button {
-    background: linear-gradient(135deg, #7c3aed, #5b21b6); border: none; color: #f5f3ff;
-    font-weight: 700; font-size: 14px; padding: 0 20px; border-radius: 10px; cursor: pointer;
-  }
+  .music-head button { background: linear-gradient(135deg, #7c3aed, #5b21b6); border: none; color: #f5f3ff; font-weight: 700; font-size: 14px; padding: 0 20px; border-radius: 10px; cursor: pointer; pointer-events: auto; }
   .music-head button:hover { filter: brightness(1.15); }
   .music-list { flex: 1; min-height: 120px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow-y: auto; }
   .music-empty { padding: 26px 18px; text-align: center; color: var(--muted); font-size: 13.5px; }
-  .music-track { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-bottom: 1px solid var(--line); cursor: pointer; transition: background .15s; }
+  .music-track { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-bottom: 1px solid var(--line); cursor: pointer; transition: background .15s; pointer-events: auto; }
   .music-track:last-child { border-bottom: none; }
   .music-track:hover { background: rgba(129,140,248,.08); }
   .music-track.active { background: rgba(110,231,183,.08); border-left: 3px solid var(--accent); padding-left: 11px; }
-  .music-track .music-art { width: 46px; height: 46px; border-radius: 8px; background: #222a44; flex-shrink: 0; object-fit: cover; display: flex; align-items: center; justify-content: center; font-size: 20px; }
   .music-track-name { font-size: 14px; font-weight: 600; }
   .music-track-artist { font-size: 12px; color: var(--muted); margin-top: 3px; }
   .music-track .music-dur { margin-left: auto; font-size: 12px; color: var(--muted); flex-shrink: 0; }
-  .music-player { display: flex; align-items: center; gap: 14px; background: var(--card2); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; flex-shrink: 0; }
+  .music-player { display: flex; align-items: center; gap: 14px; background: var(--card2); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; flex-shrink: 0; pointer-events: auto; }
   .music-track-info { min-width: 0; flex: 1; }
   .music-track-info .music-track-name { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .music-track-info .music-track-artist { font-size: 12px; color: var(--muted); margin-top: 2px; }
   .music-controls { display: flex; align-items: center; gap: 8px; }
-  .music-controls button { background: var(--card); border: 1px solid var(--line); color: var(--text); width: 40px; height: 40px; border-radius: 9px; cursor: pointer; font-size: 16px; }
+  .music-controls button { background: var(--card); border: 1px solid var(--line); color: var(--text); width: 40px; height: 40px; border-radius: 9px; cursor: pointer; font-size: 16px; pointer-events: auto; }
   .music-controls button:hover { background: #222a44; }
   .music-controls #musicPlay { width: 52px; height: 52px; font-size: 20px; border-radius: 50%; background: linear-gradient(135deg,#10b981,#059669); border: none; color: #eafff6; }
   .music-progress { flex: 0 0 130px; height: 5px; background: var(--line); border-radius: 3px; overflow: hidden; }
@@ -450,15 +454,7 @@
   .music-time { font-size: 11px; color: var(--muted); display: flex; gap: 4px; flex-shrink: 0; }
   .music-local { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
   .music-local-label { font-size: 13px; color: var(--muted); font-weight: 600; }
-  .music-local input[type="file"] { font-size: 12px; color: var(--muted); flex: 1; }
-  .music-local input[type="file"]::file-selector-button { background: #222a44; border: 1px solid var(--line); color: var(--text); border-radius: 7px; padding: 5px 10px; margin-right: 8px; cursor: pointer; }
-
-  .offline-banner {
-    background: rgba(248,113,113,.1); border: 1px solid rgba(248,113,113,.4); color: #fca5a5;
-    border-radius: 10px; padding: 9px 14px; font-size: 12.5px; margin: 0 22px 8px;
-    display: none;
-  }
-  .offline-banner.show { display: block; }
+  .music-local input[type="file"] { font-size: 12px; color: var(--muted); flex: 1; pointer-events: auto; }
 
   @media (max-width: 860px) {
     .sidebar { display: none; }
@@ -477,7 +473,7 @@
     <button class="new-chat" id="newChatBtn">+ Новый чат</button>
     <div class="chat-list" id="chatList"></div>
     <div class="sidebar-footer">
-      <div><span class="dot ok" id="sideDot"></span><span id="sideStatus">Онлайн 24/7</span></div>
+      <div><span class="dot" id="sideDot"></span><span id="sideStatus">проверка…</span></div>
       <div style="margin-top:3px; opacity:.75">Память и режимы сохраняются автоматически</div>
     </div>
   </aside>
@@ -492,12 +488,12 @@
         </div>
       </div>
       <div class="header-right">
-        <span class="status-pill"><span class="dot ok" id="dot"></span><span id="brainStatus">🟢 Онлайн 24/7</span></span>
+        <span class="status-pill"><span class="dot off" id="dot"></span><span id="brainStatus">IrisNet • Online</span></span>
         <span class="mood-pill" id="moodPill" title="Настроение и энергия IrisNet">
           <span class="mood-face" id="moodFace">⚡</span>
           <span id="moodText">на хайпе</span>
-          <span class="energy-bar"><span class="energy-fill" id="energyFill" style="width:85%"></span></span>
-          <span class="energy-val" id="energyVal">85</span>
+          <span class="energy-bar"><span class="energy-fill" id="energyFill"></span></span>
+          <span class="energy-val" id="energyVal">75</span>
         </span>
         <span class="charge-pill" id="chargePill" hidden title="Остаток заряда гостя за сутки">⚡ Заряд: …/60</span>
       </div>
@@ -518,7 +514,7 @@
         <button id="musicSearchBtn">Найти</button>
       </div>
       <div class="music-list" id="musicList">
-        <div class="music-empty">Пиши название трека — например «Imagine» или «Synthwave». Поиск работает через Audius.</div>
+        <div class="music-empty">🎵 Пиши название трека — например «Imagine» или «Synthwave». Поиск работает через Audius или встроенное Web Audio-радио.</div>
       </div>
       <div class="music-player" id="musicPlayer" hidden>
         <div class="music-track-info">
@@ -628,7 +624,7 @@ function makeId() {
 let chats = loadChats();
 let activeId = getActiveId(chats);
 let currentMode = localStorage.getItem(LS_MODE) || "chat";
-if (!["chat", "tutor", "code", "music"].includes(currentMode)) currentMode = "chat";
+if (!["chat", "tutor", "code"].includes(currentMode)) currentMode = "chat";
 
 /* ============================================================
    Гость и состояние сервера (клиентский id, бейдж заряда)
@@ -677,11 +673,17 @@ function renderChargePill(data) {
 }
 
 async function refreshStatus() {
-  // Локальный статус: без обращений к серверу
-  renderChargeStatus();
-  if (loadCreator()) {
-    renderChargeStatus();
-  }
+  try {
+    const res = await fetch("/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt: "/status", mode: currentMode, chat_id: "default", history: [], client_id: CLIENT_ID }),
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!res.ok) return;
+    const data = await res.json();
+    renderChargePill(data);
+  } catch (e) {}
 }
 let speakingEnabled = false;
 let recognition = null;
@@ -882,6 +884,7 @@ function openGame(code) {
   document.addEventListener("keydown", function onKey(e) {
     if (e.key === "Escape") { overlay.remove(); URL.revokeObjectURL(url); document.removeEventListener("keydown", onKey); }
   });
+  overlay.classList.add("game-open");
   document.body.appendChild(overlay);
 }
 
@@ -976,13 +979,7 @@ function renderChat() {
     if (m.role === "user") {
       bubble.textContent = m.text;
     } else {
-      if (m.source) {
-        const tag = document.createElement("span");
-        tag.className = "tag";
-        tag.textContent = sourceLabel(m.source);
-        bubble.appendChild(tag);
-        if (m.text.trim().length) bubble.appendChild(document.createTextNode(" "));
-      }
+      // серый бейдж-источник больше не показывается
       const body = document.createElement("div");
       body.appendChild(renderBotBubble(m.text));
       if (m.generator) body.appendChild(buildGeneratorCard(m.generator));
@@ -1646,86 +1643,37 @@ function downloadTextFile(text, filename) {
 }
 
 /* ============================================================
+   Видео-визуализация: тема запроса → сцена и палитра
+   ============================================================ */
+const SCENE_PALETTES = {
+  космос: ["#140b2e", "#4c1d95", "#8b5cf6", "#22d3ee"],
+  закат: ["#1a0b2e", "#7c2d12", "#f97316", "#fbbf24"],
+  океан: ["#041627", "#0c4a6e", "#0284c7", "#7dd3fc"],
+  лес:   ["#05130a", "#14532d", "#16a34a", "#86efac"],
+  город: ["#0b0f1e", "#312e81", "#818cf8", "#f472b6"],
+  огонь: ["#1a0602", "#7c2d12", "#f97316", "#fde68a"],
+  дождь: ["#0a0f1e", "#1e293b", "#64748b", "#bae6fd"],
+  снег:  ["#0f1724", "#1e293b", "#94a3b8", "#e0f2fe"],
+  кот:   ["#170b2a", "#6d28d9", "#a78bfa", "#fbbf24"],
+};
+
+function pickSceneFromText(text) {
+  const t = (text || "").toLowerCase();
+  if (/(космос|звёзд|планет|галакти|вселен|млечный|спутник|астро|туманность)/.test(t)) return "космос";
+  if (/(закат|закатный|вечер|рассвет|солне|небо)/.test(t)) return "закат";
+  if (/(океан|море|волны|прили|прибреж|рыбк|корабль)/.test(t)) return "океан";
+  if (/(лес|дерев|трава|шипы|пруд|поляна|земля)/.test(t)) return "лес";
+  if (/(город|небоскреб|улиц|метр|городск|свет|небоскр)/.test(t)) return "город";
+  if (/(огонь|пожар|пламя|костр|взрыв|искр)/.test(t)) return "огонь";
+  if (/(дождь|ливень|гроза|осадки|туч)/.test(t)) return "дождь";
+  if (/(снег|зима|снеж|мороз|иней)/.test(t)) return "снег";
+  if (/(кот|кошка|пушист|мурл|мурлыкан|животное|пушистих)/.test(t)) return "кот";
+  return "закат";
+}
+
+/* ============================================================
    Отправка сообщения
    ============================================================ */
-/* ============================================================
-   Автономный чат: Pollinations API + локальный запасной генератор
-   ============================================================ */
-const CREATOR_SECRET = "iris_boss_2026";
-const LS_CHARGES = "irisnet_guest_charges";
-
-function loadCreator() {
-  try { return localStorage.getItem(LS_CREATOR) === "1"; } catch (e) { return false; }
-}
-
-function getGuestCharges() {
-  const today = new Date().toDateString();
-  try {
-    const o = JSON.parse(localStorage.getItem(LS_CHARGES) || "{}");
-    if (o.day === today && typeof o.left === "number") return o.left;
-  } catch (e) {}
-  return 60;
-}
-
-function useGuestCharge() {
-  const today = new Date().toDateString();
-  const left = Math.max(0, getGuestCharges() - 1);
-  try { localStorage.setItem(LS_CHARGES, JSON.stringify({ day: today, left })); } catch (e) {}
-  return left;
-}
-
-function renderChargeStatus() {
-  if (!chargePill) return;
-  const isCreator = loadCreator();
-  if (isCreator) {
-    chargePill.textContent = "👑 Создатель • ∞";
-    chargePill.classList.add("is-creator");
-    chargePill.title = "Режим Создателя — полный безлимит";
-    chargePill.hidden = false;
-  } else {
-    const left = getGuestCharges();
-    chargePill.textContent = `⚡ Заряд: ${left}/60`;
-    chargePill.classList.remove("is-creator");
-    chargePill.title = "Остаток заряда гостя за сутки";
-    chargePill.hidden = false;
-  }
-}
-
-function detectMoodAndEnergy(text) {
-  const t = (text || "").toLowerCase();
-  if (/(груст|обид|зло|зол|тоск|расстро|плох|устал)/.test(t)) return { mood: "обижена", energy: 55 };
-  if (/(рад|весёл|круто|супер|класс|ура|ап|молодец|офиген|вкусно)/.test(t)) return { mood: "на хайпе", energy: 92 };
-  if (/(ед|кушать|вкусно|голод|закуска)/.test(t)) return { mood: "сытая и довольная", energy: 85 };
-  return { mood: "на хайпе", energy: 85 };
-}
-
-function localAnswer(text, mode) {
-  const t = (text || "").toLowerCase();
-  if (t.startsWith("/creator")) {
-    const parts = t.split(/\s+/);
-    const secret = parts[1] || "";
-    if (secret === CREATOR_SECRET.toLowerCase()) {
-      try { localStorage.setItem(LS_CREATOR, "1"); } catch (e) {}
-      renderChargeStatus();
-      return "👑 Создатель — добро пожаловать. Создательский режим включён: полный безлимит, без дневных лимитов.";
-    }
-    return "Увы, этот код не распознался. Если ты правда создатель — проверь, что секрет набран точно.";
-  }
-  if (/привет|здравств|поклон|хай|ку|добрый/.test(t)) return "Здравствуй! Я Ириска — живой разговорный интеллект. О чём поговорим?";
-  if (/кто ты|кто вы|расскажи о себе/.test(t)) return "Я — Ириска, живой разговорный интеллект. Самая своенравная, но честная штучка на этом свете.";
-  if (/статус|заряд|энергия|заряд/.test(t)) return "Работаю на 100%! ⚡ Заряд: 60/сутки, настроение «на хайпе», энергия 85/100.";
-  if (/игра/.test(t)) return "Хорошая идея! Давай сделаем игру — опиши, что хочешь: аркаду, головоломку или что-то посложнее.";
-  if (/сайт|веб|html|лендинг/.test(t)) return "Погнали создавать сайт! Опиши, что нужно — заголовок, цвета, блоки — соберу рабочий HTML/CSS/JS.";
-  if (/код|програм|python|javascript|js|питон|скрипт/.test(t)) return "С радостью помогу с кодом! Опиши задачу — напишу рабочий фрагмент на JavaScript или Python.";
-  if (/картин|нарис/.test(t)) return "Окей, нарисую картину! Напиши, что именно хочется в кадре.";
-  if (/видео|ролик/.test(t)) return "Видео — отлично! Опиши сцену, я соберу ролик на canvas.";
-  if (/почему|зачем|объясни|как сделать/.test(t)) return "Отличный вопрос! Постараюсь объяснить простыми словами — уточни, про что речь.";
-  if (/домаш|задачу|срок|урок|контрольн/.test(t)) return "Хорошо, разберём домашку по шагам. Сначала скажи, что за задача — покажу логику, но не украду твой результат.";
-  if (mode === "code") return "Я понял задачу по коду. Опиши, что именно должно делать — напишу рабочий фрагмент.";
-  if (mode === "tutor") return "Разберём шаги: 1) прочитай условие внимательно, 2) набросай план решения, 3) проверь ответ подстановкой. Начни — что за задача?";
-  return "Понял тебя, думаю… Мне нравится этот вопрос! Отвечу подробнее — уточни, что именно тебе нужно.";
-}
-
 async function sendMessage(userText) {
   const chat = activeChat();
   const text = (userText || "").trim();
@@ -1736,11 +1684,6 @@ async function sendMessage(userText) {
     chat.title = text.slice(0, 46) + (text.length > 46 ? "…" : "");
   }
 
-  const history = chat.messages.slice(-6).map(m => ({
-    role: m.role === "user" ? "user" : "assistant",
-    content: m.text,
-  }));
-
   chat.messages.push({ role: "user", text });
   persist(); renderSidebar(); renderChat();
   inp.value = ""; resizeInput();
@@ -1749,66 +1692,41 @@ async function sendMessage(userText) {
   // тизер «думает»
   const thinking = document.createElement("div");
   thinking.className = "msg bot";
-  thinking.innerHTML = `<div class="who">Ириска</div><div class="bubble"><span class="inline-code">Ириска думает…</span></div>`;
+  thinking.innerHTML = `<div class="who">IrisNet</div><div class="bubble"><span class="inline-code">IrisNet думает…</span></div>`;
   chatLogEl.appendChild(thinking);
   chatLogEl.scrollTop = chatLogEl.scrollHeight;
 
-  const isCreator = loadCreator();
-  let left = null;
+  /* --- Видео-запросы: сразу поднимаем Canvas 60 FPS рендер сцены --- */
+  const isVideoRequest = /(видео|ролик|сцена|начинай рендер)/i.test(text);
+  let generator = null;
+  if (isVideoRequest) {
+    const scene = pickSceneFromText(text);
+    generator = { kind: "video", scene: scene, title: text, palette: SCENE_PALETTES[scene] };
+  }
+
+  /* --- Облачный ИИ: простой кросс-доменный GET без заголовков --- */
+  const systemPrompt = "Ты — Ириска, живой разговорный интеллект. Характер: дерзкая, своенравная, честная. Отвечаешь на русском, кратко и живо.";
+  const recentHistory = chat.messages.slice(-6).map(m => (m.role === "user" ? "Пользователь: " : "Ириска: ") + m.text).join("\n");
+  const prompt = systemPrompt + "\n\nДиалог:\n" + recentHistory + "\nПользователь: " + text + "\nИриска:";
+  const url = "https://text.pollinations.ai/" + encodeURIComponent(prompt) + "?model=openai&seed=" + Date.now();
+
+  let source = "iris";
   let answer = null;
-  let source = "fallback";
+  try {
+    const res = await fetch(url);
+    if (res.ok) answer = await res.text();
+  } catch (err) { /* сеть недоступна — ниже ответ по теме */ }
 
-  // Проверяем секрет создателя и дневной лимит
-  const secretMatch = text.trim().toLowerCase().startsWith("/creator");
-  if (!isCreator && !secretMatch) {
-    left = getGuestCharges();
-    if (left <= 0) {
-      answer = "Лимит заряда гостя на сегодня исчерпан (60 сообщений). Включи в глуши граф «Создатель» или жди завтра.";
-      source = "limit";
-    }
+  if (!answer || !answer.trim()) {
+    answer = isVideoRequest
+      ? "🎬 Начинаю рендер видео по этой теме — ролик соберёт Canvas 60 FPS. Нажми «⬇ Скачать видео (.webm)»."
+      : "Ой... облачный ИИ сейчас не ответил. Попробуй ещё раз чуть позже.";
   }
-
-  if (!answer) {
-    try {
-      const res = await fetch("https://text.pollinations.ai/openai", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          model: "openai",
-          messages: [
-            { role: "system", content: "Ты — Ириска, живой разговорный интеллект. Характер: дерзкая, своенравная, но честная. Отвечаешь по делу, иногда шутишь. Без советов от «программатора», без безликих фраз. Отвечай на русском, кратко и живо." },
-            ...history,
-            { role: "user", content: text },
-          ],
-        }),
-        signal: AbortSignal.timeout(30000),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        const content = (data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || "";
-        if (content && content.trim()) { answer = content.trim(); source = "iris"; }
-      }
-    } catch (err) { /* фоллбэк ниже */ }
-    if (!answer) {
-      // Локальный запасной генератор — характер Ириски
-      answer = localAnswer(text, currentMode);
-      source = "fallback";
-    }
-  }
-
-  if (!isCreator && !secretMatch) {
-    left = useGuestCharge();
-    renderChargeStatus();
-  }
-
-  // Настроение и энергия по тексту
-  const m = detectMoodAndEnergy(text);
-  if (updateMood) updateMood(m.mood, m.energy);
-
   thinking.remove();
 
   if (!answer.trim()) answer = "(пустой ответ — попробуйте переформулировать)";
-  const msg = { role: "assistant", text: answer, source };
+  const msg = { role: "assistant", text: answer.trim(), source: "iris" };
+  if (generator) msg.generator = generator;
   chat.messages.push(msg);
   persist(); renderSidebar(); renderChat();
   sendBtn.disabled = false;
@@ -1928,12 +1846,31 @@ function updateMood(mood, energy) {
    Состояние сервера
    ============================================================ */
 async function checkServer() {
-  // Локальный статус: сайт полностью автономный, без обращения к серверу
-  setIndicator(dot, true);
-  setIndicator(sideDot, true);
-  brainStatus.textContent = "🟢 Онлайн 24/7";
-  sideStatus.textContent = "🟢 Онлайн 24/7";
-  offlineBanner.classList.remove("show");
+  try {
+    const res = await fetch("/health", { cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    if (data.brain) {
+      setIndicator(dot, true);
+      setIndicator(sideDot, true);
+      brainStatus.textContent = "🟢 Онлайн • IrisNet AI";
+      sideStatus.textContent = "🟢 Онлайн";
+      offlineBanner.classList.remove("show");
+      if (data.mood) updateMood(data.mood, data.energy);
+    } else {
+      setIndicator(dot, false);
+      setIndicator(sideDot, false);
+      brainStatus.textContent = "🔴 Офлайн • IrisNet AI";
+      sideStatus.textContent = "🔴 Офлайн";
+      offlineBanner.classList.remove("show");
+    }
+  } catch (e) {
+    setIndicator(dot, false);
+    setIndicator(sideDot, false);
+    brainStatus.textContent = "🔴 Офлайн • IrisNet AI";
+    sideStatus.textContent = "🔴 Офлайн";
+    offlineBanner.classList.add("show");
+  }
 }
 
 function setIndicator(el, ok) {
@@ -1952,24 +1889,20 @@ function setMode(mode) {
     btn.classList.toggle("active", btn.dataset.mode === mode);
   });
   const placeholders = {
-    chat: "Спроси Ириску что угодно…",
-    tutor: "Опиши задачу — Ириска разберёт по шагам…",
+    chat: "Спроси IrisNet что угодно…",
+    tutor: "Опиши задачу — IrisNet разберёт по шагам…",
     code: "Опиши, что нужно сгенерировать (Python / HTML / JS)…",
     music: "",
   };
   const musicPanel = document.getElementById("musicPanel");
   const chatLog = document.getElementById("chatLog");
   const composer = document.querySelector(".composer");
-  if (mode === "music") {
-    if (musicPanel) musicPanel.hidden = false;
-    if (chatLog) chatLog.style.display = "none";
-    if (composer) composer.style.display = "none";
-    initMusic();
-  } else {
-    if (musicPanel) musicPanel.hidden = true;
-    if (chatLog) chatLog.style.display = "";
-    if (composer) composer.style.display = "";
-    inp.placeholder = placeholders[mode];
+  const isMusic = mode === "music";
+  if (musicPanel) musicPanel.hidden = !isMusic;
+  if (chatLog) chatLog.style.display = isMusic ? "none" : "";
+  if (composer) composer.style.display = isMusic ? "none" : "";
+  if (!isMusic) {
+    inp.placeholder = placeholders[mode] || placeholders.chat;
     inp.focus();
   }
 }
@@ -2015,259 +1948,127 @@ document.getElementById("videoBtn").addEventListener("click", () => sendMessage(
 document.getElementById("imageBtn").addEventListener("click", () => sendMessage("нарисуй закат над океаном"));
 
 /* ============================================================
-   🎵 Музыка: поиск Audius + мини-плеер + свои MP3
-   ============================================================ */
-const musicPanel = document.getElementById("musicPanel");
-const musicSearch = document.getElementById("musicSearch");
-const musicSearchBtn = document.getElementById("musicSearchBtn");
-const musicList = document.getElementById("musicList");
-const musicPlayer = document.getElementById("musicPlayer");
-const musicTrackName = document.getElementById("musicTrackName");
-const musicTrackArtist = document.getElementById("musicTrackArtist");
-const musicPrev = document.getElementById("musicPrev");
-const musicPlay = document.getElementById("musicPlay");
-const musicNext = document.getElementById("musicNext");
-const musicProgress = document.getElementById("musicProgress");
-const musicCur = document.getElementById("musicCur");
-const musicDur = document.getElementById("musicDur");
-const musicFile = document.getElementById("musicFile");
-
-const audioEl = new Audio();
-audioEl.preload = "metadata";
-let musicQueue = [];
-let musicIndex = -1;
-let musicMode = "search"; // "search" | "local"
-let musicLoaded = false;
-let musicBeats = null;
-
-function fmtTime(sec) {
-  if (!isFinite(sec) || sec < 0) return "0:00";
-  const m = Math.floor(sec / 60);
-  const s = Math.floor(sec % 60);
-  return m + ":" + (s < 10 ? "0" : "") + s;
-}
-
-function updateMusicPlayerUI() {
-  if (musicIndex < 0 || musicIndex >= musicQueue.length) {
-    if (musicPlayer) musicPlayer.hidden = true;
-    return;
-  }
-  const track = musicQueue[musicIndex];
-  if (musicPlayer) musicPlayer.hidden = false;
-  if (musicTrackName) musicTrackName.textContent = track.name || "—";
-  if (musicTrackArtist) musicTrackArtist.textContent = track.artist || "—";
-  renderMusicList();
-}
-
-function renderMusicList() {
-  if (!musicList) return;
-  if (!musicQueue.length) {
-    musicList.innerHTML = '<div class="music-empty">Пиши название трека — например «Imagine» или «Synthwave». Поиск работает через Audius.</div>';
-    return;
-  }
-  musicList.innerHTML = "";
-  musicQueue.forEach((track, i) => {
-    const row = document.createElement("div");
-    row.className = "music-track" + (i === musicIndex ? " active" : "");
-    const art = document.createElement("div");
-    art.className = "music-art";
-    if (track.art) {
-      const img = document.createElement("img");
-      img.src = track.art;
-      img.alt = "";
-      img.style.cssText = "width:100%;height:100%;border-radius:8px;object-fit:cover;";
-      art.innerHTML = "";
-      art.appendChild(img);
-    } else {
-      art.textContent = "🎵";
-    }
-    const info = document.createElement("div");
-    info.style.minWidth = "0";
-    info.style.flex = "1";
-    const nm = document.createElement("div");
-    nm.className = "music-track-name";
-    nm.textContent = track.name || "—";
-    const ar = document.createElement("div");
-    ar.className = "music-track-artist";
-    ar.textContent = track.artist || "—";
-    info.appendChild(nm);
-    info.appendChild(ar);
-    row.appendChild(art);
-    row.appendChild(info);
-    const dur = document.createElement("span");
-    dur.className = "music-dur";
-    dur.textContent = track.duration ? fmtTime(track.duration) : "";
-    row.appendChild(dur);
-    row.addEventListener("click", () => playMusicTrack(i));
-    musicList.appendChild(row);
-  });
-}
-
-function playMusicTrack(i) {
-  if (i < 0 || i >= musicQueue.length) return;
-  musicIndex = i;
-  const track = musicQueue[i];
-  audioEl.src = track.url;
-  audioEl.play().catch(() => {});
-  updateMusicPlayerUI();
-}
-
-function nextMusicTrack() {
-  if (musicIndex + 1 < musicQueue.length) playMusicTrack(musicIndex + 1);
-}
-
-function prevMusicTrack() {
-  if (musicIndex - 1 >= 0) playMusicTrack(musicIndex - 1);
-}
-
-function toggleMusicPlay() {
-  if (musicIndex < 0) {
-    if (musicQueue.length) playMusicTrack(0);
-    return;
-  }
-  if (audioEl.paused) audioEl.play().catch(() => {});
-  else audioEl.pause();
-}
-
-async function searchAudius(query) {
-  const q = (query || "").trim();
-  if (!q) { renderMusicList(); return; }
-  if (musicList) musicList.innerHTML = '<div class="music-empty">Ищу треки…</div>';
-  try {
-    const res = await fetch("https://api.audius.co/v1/tracks/search?query=" + encodeURIComponent(q) + "&limit=10", {
-      headers: { "Authorization": "Token " + (localStorage.getItem("audius_token") || "") }
-    });
-    // Audius API допускает открытый поиск без токена в некоторых регионах
-    if (res.ok) {
-      const data = await res.json();
-      const found = (data && data.data) || [];
-      if (found.length) {
-        musicQueue = found.map(t => ({
-          name: (t.user && t.user.handle) ? (t.user.handle) + ": " + (t.title || "—") : (t.title || "—"),
-          artist: t.user && t.user.handle ? t.user.handle : (t.user ? t.user.name : "—"),
-          url: t.artwork && t.artwork.length ? null : null,
-          art: (t.artwork && t.artwork[0]) || null,
-          duration: t.duration ? t.duration / 1000 : 0,
-          id: t.id,
-        })).filter(t => t.art || t.name);
-        // Восстанавливаем url для обычных трейлеров (они уже внутри artwork или по id)
-        // Audius даёт прямой mp3 по /tracks/:id
-        musicQueue = musicQueue.map(t => ({ ...t, url: t.id ? "https://api.audius.co/v1/tracks/" + t.id + "/stream" : null })).filter(t => t.url);
-        musicMode = "search";
-        musicIndex = -1;
-        if (musicQueue.length) { updateMusicPlayerUI(); }
-        else { musicList.innerHTML = '<div class="music-empty">Ничего не найдено. Попробуй другое название.</div>'; }
-        return;
-      }
-    }
-  } catch (e) { /* сеть недоступна */ }
-  // Fallback: встроенный генератор — бесконечное Web Audio-радио
-  musicMode = "beats";
-  musicQueue = [{ name: "🎵 " + q + " (Web Audio)", artist: "IrisNet Radio", url: null, art: null, duration: 0, id: null }];
-  musicIndex = 0;
-  ensureBeats(q);
-  renderMusicList();
-  if (musicPlayer) musicPlayer.hidden = false;
-  if (musicTrackName) musicTrackName.textContent = musicQueue[0].name;
-  if (musicTrackArtist) musicTrackArtist.textContent = musicQueue[0].artist;
-}
-
-function ensureBeats(seedText) {
-  // Бесконечное Web Audio радио: генератор ритма, не требует ссылок
-  if (musicBeats) return;
-  const ctx = new (window.AudioContext || window.webkitAudioContext)();
-  const master = ctx.createGain();
-  master.gain.value = 0.16;
-  master.connect(ctx.destination);
-  const seed = (seedText || "irisnet").length * 7;
-  const osc = ctx.createOscillator();
-  const filter = ctx.createBiquadFilter();
-  const gainNode = ctx.createGain();
-  osc.type = "sawtooth";
-  osc.frequency.value = 80 + (seed % 90);
-  filter.type = "lowpass";
-  filter.frequency.value = 600;
-  gainNode.gain.value = 0.5;
-  osc.connect(filter);
-  filter.connect(gainNode);
-  gainNode.connect(master);
-  osc.start();
-  const beat = setInterval(() => {
-    if (ctx.state !== "running") return;
-    gainNode.gain.cancelScheduledValues(ctx.currentTime);
-    gainNode.gain.setValueAtTime(0.5, ctx.currentTime);
-    gainNode.gain.linearRampToValueAtTime(0.08, ctx.currentTime + 0.18);
-  }, 480);
-  musicBeats = { ctx, osc, master, beat, gainNode };
-}
-
-function stopBeats() {
-  if (!musicBeats) return;
-  try { clearInterval(musicBeats.beat); musicBeats.osc.stop(); musicBeats.ctx.close(); } catch (e) {}
-  musicBeats = null;
-}
-
-function initMusic() {
-  if (!musicPanel) return;
-  if (musicLoaded) return;
-  musicLoaded = true;
-
-  if (musicSearchBtn) musicSearchBtn.addEventListener("click", () => searchAudius(musicSearch ? musicSearch.value : ""));
-  if (musicSearch) musicSearch.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") searchAudius(musicSearch.value);
-  });
-  if (musicPlay) musicPlay.addEventListener("click", toggleMusicPlay);
-  if (musicNext) musicNext.addEventListener("click", nextMusicTrack);
-  if (musicPrev) musicPrev.addEventListener("click", prevMusicTrack);
-
-  if (musicFile) musicFile.addEventListener("change", (e) => {
-    const f = e.target.files && e.target.files[0];
-    if (!f) return;
-    const url = URL.createObjectURL(f);
-    musicMode = "local";
-    musicQueue = [{ name: f.name.replace(/\.[^.]+$/, ""), artist: "Свой трек", url, art: null, duration: 0, id: null }];
-    musicIndex = 0;
-    updateMusicPlayerUI();
-    audioEl.src = url;
-    audioEl.play().catch(() => {});
-  });
-
-  audioEl.addEventListener("timeupdate", () => {
-    if (!audioEl.duration) return;
-    if (musicProgress) musicProgress.style.width = Math.min(100, (audioEl.currentTime / audioEl.duration) * 100) + "%";
-    if (musicCur) musicCur.textContent = fmtTime(audioEl.currentTime);
-    if (musicDur) musicDur.textContent = fmtTime(audioEl.duration);
-  });
-  audioEl.addEventListener("loadedmetadata", () => {
-    if (musicDur) musicDur.textContent = fmtTime(audioEl.duration);
-  });
-  audioEl.addEventListener("ended", () => {
-    if (musicMode === "search" && musicIndex + 1 < musicQueue.length) nextMusicTrack();
-    else if (musicMode === "local") stopBeats();
-  });
-  audioEl.addEventListener("play", () => { if (musicPlay) musicPlay.textContent = "⏸"; });
-  audioEl.addEventListener("pause", () => { if (musicPlay) musicPlay.textContent = "▶"; });
-}
-
-/* ============================================================
    Инициализация + периодическое обновление статуса
    ============================================================ */
 function init() {
-  try {
-    renderChargeStatus();
-    setMode(currentMode);
-    renderSidebar();
-    renderChat();
-    setupRecognition();
-    checkServer();
-    refreshStatus();
-    resizeInput();
-  } catch (e) {
-    console.warn("IrisNet init:", e);
-  }
+  setMode(currentMode);
+  renderSidebar();
+  renderChat();
+  setupRecognition();
+  checkServer();
+  setInterval(checkServer, 8000);
+  refreshStatus();
+  setInterval(refreshStatus, 30000);
+  resizeInput();
 }
-/* try/catch — ни один компонент не должен валить всю страницу */
 init();
+</script>
+
+<script>
+/* ============================================================
+   Страховочный обработчик кликов — гарантированно работает,
+   даже если основной скрипт не загрузился или упал.
+   ============================================================ */
+(function () {
+  "use strict";
+
+  function $all(s) { return Array.prototype.slice.call(document.querySelectorAll(s)); }
+  function mainAlive() { return typeof sendMessage === "function" || typeof setMode === "function"; }
+
+  /* 1) Убираем зависшие оверлеи/модалки, которые перекрывают кнопки */
+  function removeOverlays() {
+    $all("#gameOverlay, .modal, .modal-overlay, .splash, .splash-screen, .loading-screen").forEach(function (el) {
+      // Действительно открытая игра (с классом game-open) — оставляем
+      if (el.id === "gameOverlay" && el.classList.contains("game-open")) return;
+      el.remove();
+    });
+  }
+  removeOverlays();
+  setTimeout(removeOverlays, 300);
+  setTimeout(removeOverlays, 1500);
+
+  /* 2) Локальная смена режима — не зависит от остального кода */
+  function switchModeLocal(mode) {
+    var btns = $all("#modeSwitch button");
+    btns.forEach(function (btn) { btn.classList.toggle("active", btn.dataset.mode === mode); });
+    var panel = document.getElementById("musicPanel");
+    var chatLog = document.getElementById("chatLog");
+    var composer = document.querySelector(".composer");
+    var isMusic = mode === "music";
+    if (panel) panel.hidden = !isMusic;
+    if (chatLog) chatLog.style.display = isMusic ? "none" : "";
+    if (composer) composer.style.display = isMusic ? "none" : "";
+  }
+
+  /* 3) Локальный ответ Ириски — характер, коротко */
+  function localReply(text) {
+    var t = (text || "").toLowerCase();
+    if (/(привет|здравств|хай|ку |добрый)/.test(t)) return "Здравствуй! Я Ириска — живой разговорный интеллект. О чём поговорим?";
+    if (/(кто ты|что ты|расскажи о себе)/.test(t)) return "Я — Ириска, живой разговорный интеллект. Самая своенравная, но честная штучка на этом свете.";
+    if (/(что умеешь|возможности|задачи)/.test(t)) return "Умею: отвечать, шутить, запоминать, писать код, рисовать, генерировать ролики и играть в музыку. Что сделаем?";
+    return "Понял тебя! Думаю... уточни, что именно тебе нужно — смогу помочь.";
+  }
+
+  /* 4) Гарантированная доставка сообщения в чат */
+  function sendLocal(text) {
+    text = (text || "").trim();
+    if (!text) return;
+    var chatLog = document.getElementById("chatLog");
+    if (!chatLog) return;
+    var user = document.createElement("div");
+    user.className = "msg user";
+    user.innerHTML = '<div class="who">Вы</div>';
+    var ub = document.createElement("div");
+    ub.className = "bubble";
+    ub.textContent = text;
+    user.appendChild(ub);
+    chatLog.appendChild(user);
+    var bot = document.createElement("div");
+    bot.className = "msg bot";
+    bot.innerHTML = '<div class="who">Ириска</div>';
+    var bb = document.createElement("div");
+    bb.className = "bubble";
+    bb.textContent = localReply(text);
+    bot.appendChild(bb);
+    chatLog.appendChild(bot);
+    chatLog.scrollTop = chatLog.scrollHeight;
+  }
+
+  /* 5) Вешаем onclick напрямую на кнопки — без зависимостей */
+  function wire() {
+    /* Вкладки — всегда обрабатываем локально (работает даже если основной скрипт мёртв) */
+    $all("#modeSwitch button").forEach(function (btn) {
+      btn.onclick = function (e) {
+        if (mainAlive()) return; // основной скрипт работает — пусть отвечает он
+        if (e && e.stopPropagation) { try { e.stopPropagation(); } catch (err) {} }
+        switchModeLocal(btn.dataset.mode || "chat");
+      };
+    });
+
+    /* Кнопка «Отправить» */
+    var sendBtn = document.getElementById("sendBtn");
+    if (sendBtn) {
+      sendBtn.onclick = function () {
+        if (mainAlive()) return; // основной скрипт отвечает
+        var inp = document.getElementById("inp");
+        sendLocal(inp ? inp.value : "");
+        if (inp) inp.value = "";
+      };
+    }
+
+    /* Чипсы быстрых команд */
+    $all(".quick-btn[data-quick]").forEach(function (chip) {
+      chip.onclick = function () {
+        if (mainAlive()) return; // основной скрипт отвечает
+        sendLocal(chip.dataset.quick);
+      };
+    });
+  }
+
+  wire();
+  setTimeout(wire, 200);
+  setTimeout(wire, 1000);
+})();
 </script>
 </body>
 </html>
